@@ -141,6 +141,7 @@ export default function ScrollShowcase() {
         {/* Right Column: YouTube Video */}
         <div className="reveal-line bg-white rounded-[2rem] md:rounded-[2.5rem] shadow-2xl relative w-full max-w-[340px] sm:max-w-[400px] md:max-w-[460px] mx-auto flex flex-col overflow-hidden">
           
+
         <div className="w-full aspect-[9/16] relative bg-black overflow-hidden">
   <video
     className="absolute top-0 left-0 w-full h-full object-cover pointer-events-none scale-105"
@@ -151,6 +152,18 @@ export default function ScrollShowcase() {
     playsInline
   />
 </div>
+
+          <div className="w-full aspect-[9/16] relative bg-black">
+            <iframe
+              className="absolute top-0 left-0 w-full h-full object-cover pointer-events-none scale-105" 
+              src="https://www.youtube.com/embed/5SXaeYOG20k?autoplay=1&mute=1&loop=1&playlist=5SXaeYOG20k&controls=0&showinfo=0"
+              title="Viazo Runner Sneaker Reel"
+              frameBorder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            ></iframe>
+          </div>
+
 
           <div className="p-4 md:p-5 bg-white">
             <button className="w-full bg-black text-white text-base md:text-lg font-black uppercase tracking-widest py-3.5 md:py-4 px-6 rounded-xl md:rounded-2xl transition-all duration-300 hover:bg-gray-800 hover:-translate-y-1 hover:shadow-xl active:scale-95 flex items-center justify-center gap-2 group">
