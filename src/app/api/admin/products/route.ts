@@ -2,6 +2,7 @@
 
 import { NextRequest } from "next/server";
 import db from "../../../../lib/db";
+import { UPLOAD_DIR } from "../../../../lib/uploads";
 import { writeFile } from "fs/promises";
 import path from "path";
 import { ok, fail, parsePagination, paginated } from "../../../../lib/utils";
@@ -94,9 +95,7 @@ export async function POST(req: NextRequest) {
         const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
         const filename = `${uniqueSuffix}-${file.name.replace(/\s+/g, "_")}`;
         
-        // Path set karein: public/uploads/filename
-        const uploadDir = path.join(process.cwd(), "public", "uploads");
-        const filePath = path.join(uploadDir, filename);
+        const filePath = path.join(UPLOAD_DIR, filename);
 
         // File ko local folder mein save karein
         await writeFile(filePath, buffer);

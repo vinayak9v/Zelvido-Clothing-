@@ -4,6 +4,7 @@ import { NextRequest } from "next/server";
 import { writeFile, unlink } from "fs/promises";
 import path from "path";
 import db from "../../../../../lib/db";
+import { UPLOAD_DIR } from "../../../../../lib/uploads";
 import { ok, fail } from "../../../../../lib/utils";
 
 
@@ -215,7 +216,7 @@ export async function PUT(
     for (const imgUrl of imagesToDelete) {
       try {
         if (imgUrl.startsWith("/uploads/")) {
-          const filePath = path.join(process.cwd(), "public", imgUrl);
+          const filePath = path.join(UPLOAD_DIR, path.basename(imgUrl));
           await unlink(filePath);
         }
       } catch (err) {
@@ -244,8 +245,7 @@ export async function PUT(
         const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
         const filename = `${uniqueSuffix}-${file.name.replace(/\s+/g, "_")}`;
         
-        const uploadDir = path.join(process.cwd(), "public", "uploads");
-        const filePath = path.join(uploadDir, filename);
+        const filePath = path.join(UPLOAD_DIR, filename);
 
         await writeFile(filePath, buffer);
 
