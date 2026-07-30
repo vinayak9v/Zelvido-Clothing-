@@ -101,7 +101,8 @@ const ReelsSection = () => {
                   {reel.title}
                 </h3>
                 <p className="text-gray-400 text-xs lg:text-sm mt-1 translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500 delay-75">
-                  Explore Now W
+                  Explore Now Wd.
+                  
                 </p>
               </div>
 
