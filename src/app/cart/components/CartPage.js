@@ -10,7 +10,6 @@ import { ArrowLeft, Minus, Plus, X, Tag, Layers, RefreshCcw, ShieldCheck, Truck,
 
 export const dynamic = "force-dynamic";
 
-// 1. Rename your original CartPage function to CartContent (or similar)
 function CartContent() {
   const router = useRouter();
   const searchParams = useSearchParams(); 
@@ -31,7 +30,8 @@ function CartContent() {
   const [addresses, setAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState('');
   const [isCheckingOut, setIsCheckingOut] = useState(false);
-  const [paymentStatus, setPaymentStatus] = useState(null); // 'success' | 'failed' | 'verifying'
+  const [isCodLoading, setIsCodLoading] = useState(false); 
+  const [paymentStatus, setPaymentStatus] = useState(null); // 'success' | 'failed' | 'verifying' | 'cod_success'
 
   const API_BASE = '/api/user';
 
@@ -62,31 +62,35 @@ function CartContent() {
     }
   };
 
-  // --- 2. VERIFY PAYMENT (If returning from PhonePe) ---
+  // --- 2. VERIFY CASHFREE PAYMENT (Fallback for Redirection) ---
   useEffect(() => {
-    const txnId = searchParams.get('merchantTransactionId');
+    // If mobile browser blocks modal and redirects, they will come back here
+    const orderId = searchParams.get('order_id');
 
-    if (txnId && token) {
+    if (orderId && token) {
       setPaymentStatus('verifying');
-      verifyPayment(txnId);
+      verifyPayment(orderId);
     }
   }, [searchParams, token]);
 
-  const verifyPayment = async (merchantTransactionId) => {
+  const verifyPayment = async (orderId) => {
     try {
-      const res = await fetch(`/api/phonepe/verify`, {
+      const res = await fetch(`/api/payment/verify-payment`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({ merchantTransactionId })
+        body: JSON.stringify({ order_id: orderId })
       });
       
       const data = await res.json();
       
-      if (data.success) {
+      // Checking data.success from ok() wrapper
+      if (data.success && data.data.is_paid) {
         setPaymentStatus('success');
+        // If you have clearCart in Redux, you can call it here:
+        // dispatch(clearCart());
       } else {
         setPaymentStatus('failed');
       }
@@ -96,7 +100,7 @@ function CartContent() {
     }
   };
 
-  // --- 3. CREATE ORDER & PROCEED TO PAYMENT ---
+  // --- 3. CREATE ORDER & PROCEED TO CASHFREE PAYMENT (MODAL) ---
   const handleCheckout = async () => {
     if (!token) {
       alert("Please login to proceed to checkout.");
@@ -113,11 +117,12 @@ function CartContent() {
       const formattedItems = cartItems.map(item => ({
         productId: Number(item.id) || item.productId, 
         quantity: Number(item.quantity),
+        price: Number(item.price), 
         size: item.size?.toString() || "",
         color: item.color || ""
       }));
 
-      const res = await fetch(`/api/phonepe/create-order`, {
+      const res = await fetch(`/api/payment/create-order`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -130,23 +135,47 @@ function CartContent() {
       });
       
       const responseText = await res.text();
-      let data;
+      let response;
       
       try {
-        data = JSON.parse(responseText);
+        response = JSON.parse(responseText);
       } catch (e) {
         throw new Error(`Status ${res.status}: ${responseText.substring(0, 100)}...`);
       }
 
-      if (!res.ok || !data.success) {
-        throw new Error(data.message || `Backend rejected the request (Status ${res.status})`);
+      if (!res.ok || !response.success) {
+        throw new Error(response.message || `Backend rejected the request (Status ${res.status})`);
       }
 
-      const paymentUrl = data.data?.redirectUrl || data.redirectUrl || data.url; 
-      if (paymentUrl) {
-        window.location.href = paymentUrl; 
-      } else {
-        alert("Order created, but payment URL not found in response.");
+      const paymentData = response.data; 
+
+      // Try using Cashfree JS SDK Modal
+      if (typeof window !== 'undefined' && window.Cashfree) {
+        const cashfree = window.Cashfree({
+          mode: "production", // Sandbox testing ke liye "sandbox" karein
+        });
+        
+        cashfree.checkout({
+          paymentSessionId: paymentData.payment_session_id,
+          redirectTarget: "_modal", 
+        }).then((result) => {
+          if (result.error) {
+            console.error("Payment error or closed:", result.error);
+            setPaymentStatus('failed');
+          }
+          if (result.paymentDetails) {
+            console.log("Payment completed! Verifying locally...");
+            setPaymentStatus('verifying');
+            verifyPayment(paymentData.merchantOrderId); 
+          }
+        });
+      } 
+      // Fallback
+      else if (paymentData.payment_link) {
+        window.location.href = paymentData.payment_link; 
+      } 
+      else {
+        alert("Order created, but could not initiate payment window.");
       }
       
     } catch (error) {
@@ -154,6 +183,63 @@ function CartContent() {
       alert(error.message || "Something went wrong during checkout.");
     } finally {
       setIsCheckingOut(false);
+    }
+  };
+
+  // --- 4. CASH ON DELIVERY (COD) CHECKOUT ---
+  const handleCODCheckout = async () => {
+    if (!token) {
+      alert("Please login to proceed to checkout.");
+      router.push('/login');
+      return;
+    }
+    if (!selectedAddressId) {
+      alert("Please select a delivery address or add one in your profile.");
+      return;
+    }
+
+    setIsCodLoading(true);
+    try {
+      const formattedItems = cartItems.map(item => ({
+        productId: Number(item.id) || item.productId,
+        quantity: Number(item.quantity),
+        price: Number(item.price), 
+        size: item.size?.toString() || "",
+        color: item.color || ""
+      }));
+
+      const res = await fetch(`/api/cod`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          addressId: Number(selectedAddressId),
+          items: formattedItems
+        })
+      });
+
+      let data;
+      const responseText = await res.text();
+      try {
+        data = JSON.parse(responseText);
+      } catch (e) {
+        throw new Error(`Status ${res.status}: Failed to parse response.`);
+      }
+
+      if (!res.ok) {
+        throw new Error(data.message || `COD Order failed (Status ${res.status})`);
+      }
+
+      setPaymentStatus('cod_success');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      
+    } catch (error) {
+      console.error('COD Checkout failed:', error);
+      alert(error.message || "Something went wrong during COD checkout.");
+    } finally {
+      setIsCodLoading(false);
     }
   };
 
@@ -171,13 +257,15 @@ function CartContent() {
 
   // --- CALCULATIONS ---
   const subtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
-  const discount = Math.floor(subtotal * 0.1); // Assuming 10% discount for demo
+  const discount = Math.floor(subtotal * 0.1); // 10% discount for demo
   const total = subtotal - discount;
   const totalItems = cartItems.reduce((acc, item) => acc + item.quantity, 0);
 
   if (!isMounted) {
     return <div className="min-h-screen bg-white font-sans text-black pb-20" />; 
   }
+
+  const isProcessing = isCheckingOut || isCodLoading;
 
   return (
     <div className="min-h-screen bg-white font-sans text-black pb-20">
@@ -210,13 +298,18 @@ function CartContent() {
             Payment successful! Your order has been placed.
           </div>
         )}
+        {paymentStatus === 'cod_success' && (
+          <div className="mb-8 p-4 bg-green-50 border border-green-200 text-green-700 font-semibold text-sm">
+            Order Placed Successfully via Cash on Delivery!
+          </div>
+        )}
         {paymentStatus === 'failed' && (
           <div className="mb-8 p-4 bg-red-50 border border-red-200 text-red-700 font-semibold text-sm">
             Payment failed or could not be verified. Please try again or contact support.
           </div>
         )}
 
-        {/* Main Grid: Cart Items (Left) + Summary (Right) */}
+        {/* Main Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           
           {/* Left Column: Cart Items */}
@@ -226,7 +319,6 @@ function CartContent() {
                 {cartItems.map((item) => (
                   <div key={item.id} className="flex flex-col sm:flex-row items-center sm:items-start justify-between p-6 gap-6 relative">
                     
-                    {/* Image & Details */}
                     <div className="flex items-center gap-6 w-full sm:w-auto">
                       <div className="relative w-24 h-24 sm:w-32 sm:h-32 bg-[#f9f9f9] flex-shrink-0">
                         <Image 
@@ -244,41 +336,25 @@ function CartContent() {
                       </div>
                     </div>
 
-                    {/* Quantity & Price Controls */}
                     <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-8 sm:gap-12 mt-4 sm:mt-0">
-                      
-                      {/* Quantity Selector */}
                       <div className="flex items-center border border-gray-300 w-[100px]">
-                        <button 
-                          onClick={() => handleUpdateQuantity(item.id, item.quantity, -1)}
-                          className="px-3 py-2 text-gray-500 hover:text-black transition-colors"
-                        >
+                        <button onClick={() => handleUpdateQuantity(item.id, item.quantity, -1)} className="px-3 py-2 text-gray-500 hover:text-black">
                           <Minus size={14} />
                         </button>
                         <span className="flex-1 text-center text-sm font-semibold">{item.quantity}</span>
-                        <button 
-                          onClick={() => handleUpdateQuantity(item.id, item.quantity, 1)}
-                          className="px-3 py-2 text-gray-500 hover:text-black transition-colors"
-                        >
+                        <button onClick={() => handleUpdateQuantity(item.id, item.quantity, 1)} className="px-3 py-2 text-gray-500 hover:text-black">
                           <Plus size={14} />
                         </button>
                       </div>
 
-                      {/* Item Total */}
                       <div className="text-sm font-bold w-[70px] text-right">
                         ₹{(item.price * item.quantity).toLocaleString('en-IN')}
                       </div>
 
-                      {/* Remove Button */}
-                      <button 
-                        onClick={() => handleRemoveItem(item.id)}
-                        className="text-gray-400 hover:text-red-500 transition-colors sm:absolute sm:top-6 sm:right-6 lg:static"
-                        aria-label="Remove item"
-                      >
+                      <button onClick={() => handleRemoveItem(item.id)} className="text-gray-400 hover:text-red-500 sm:absolute sm:top-6 sm:right-6 lg:static">
                         <X size={20} strokeWidth={1.5} />
                       </button>
                     </div>
-
                   </div>
                 ))}
               </div>
@@ -313,7 +389,7 @@ function CartContent() {
               <span className="text-2xl font-black">₹{total > 0 ? total.toLocaleString('en-IN') : 0}</span>
             </div>
 
-            {/* Address Selection Area */}
+            {/* Address Selection */}
             {cartItems.length > 0 && (
               <div className="mb-6">
                 <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-600 mb-2">
@@ -341,16 +417,30 @@ function CartContent() {
             )}
 
             <div className="flex flex-col gap-3">
+              {/* Cashfree Payment Button */}
               <button 
                 onClick={handleCheckout}
                 className={`w-full text-white text-[11px] font-black uppercase tracking-widest py-4 transition-colors flex justify-center items-center gap-2 ${
-                  cartItems.length === 0 || isCheckingOut || (!selectedAddressId && addresses.length > 0) 
+                  cartItems.length === 0 || isProcessing || (!selectedAddressId && addresses.length > 0) 
                     ? 'bg-gray-400 cursor-not-allowed' 
                     : 'bg-black hover:bg-gray-800 active:scale-[0.98]'
                 }`}
-                disabled={cartItems.length === 0 || isCheckingOut}
+                disabled={cartItems.length === 0 || isProcessing}
               >
-                {isCheckingOut ? 'PROCESSING...' : 'PAY WITH PHONEPE'}
+                {isCheckingOut ? 'PROCESSING...' : 'PAY WITH CASHFREE'}
+              </button>
+
+              {/* Cash On Delivery Button */}
+              <button 
+                onClick={handleCODCheckout}
+                className={`w-full border border-black text-black text-[11px] font-black uppercase tracking-widest py-4 transition-colors flex justify-center items-center gap-2 ${
+                  cartItems.length === 0 || isProcessing || (!selectedAddressId && addresses.length > 0) 
+                    ? 'border-gray-400 text-gray-400 cursor-not-allowed bg-transparent' 
+                    : 'bg-white hover:bg-gray-100 active:scale-[0.98]'
+                }`}
+                disabled={cartItems.length === 0 || isProcessing}
+              >
+                {isCodLoading ? 'PROCESSING...' : 'CASH ON DELIVERY'}
               </button>
               
               <button className="w-full border border-gray-300 bg-transparent text-black text-[11px] font-bold uppercase tracking-widest py-4 flex items-center justify-center gap-2 hover:bg-white transition-colors">
@@ -358,7 +448,6 @@ function CartContent() {
               </button>
             </div>
           </div>
-
         </div>
 
         {/* Bottom Trust Badges */}
@@ -381,7 +470,7 @@ function CartContent() {
             <ShieldCheck className="text-black shrink-0" size={28} strokeWidth={1.5} />
             <div>
               <h4 className="text-[11px] font-bold uppercase tracking-wider mb-1">Secure Payment</h4>
-              <p className="text-[11px] text-gray-500 leading-relaxed">100% secure payments<br/>secured by PhonePe.</p>
+              <p className="text-[11px] text-gray-500 leading-relaxed">100% secure payments<br/>secured by Cashfree.</p>
             </div>
           </div>
           <div className="p-8 flex items-start gap-4">
@@ -398,7 +487,6 @@ function CartContent() {
   );
 }
 
-// 2. Create a new default export that wraps the content in <Suspense>
 export default function CartPage() {
   return (
     <Suspense fallback={<div className="min-h-screen bg-white font-sans text-black pb-20 flex items-center justify-center">Loading cart...</div>}>

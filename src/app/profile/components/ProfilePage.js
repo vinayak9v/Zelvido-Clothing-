@@ -6,7 +6,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { 
   User, Package, MapPin, LogOut, 
-  Edit2, Plus, ChevronRight, X
+  Edit2, Plus, ChevronRight, X, ChevronLeft
 } from 'lucide-react';
 
 const sidebarLinks = [
@@ -21,10 +21,11 @@ export default function ProfilePage() {
   const [token, setToken] = useState('');
   
   // UI States
-  const [activeTab, setActiveTab] = useState('My Profile'); // Controls which section is visible
+  const [activeTab, setActiveTab] = useState('My Profile'); 
   const [loading, setLoading] = useState(true);
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [isAddressModalOpen, setIsAddressModalOpen] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState(null); // <-- Added state for order details
   
   // Data States
   const [profile, setProfile] = useState(null);
@@ -38,11 +39,10 @@ export default function ProfilePage() {
   // --- 1. INITIALIZE & FETCH DATA ---
   useEffect(() => {
     const storedToken = localStorage.getItem('token');
+    console.log("xxxxxxxxxxx",storedToken);
     if (storedToken) {
-      console.log("xxxxx",storedToken);
       setToken(storedToken);
     } else {
-      // If no token is found, redirect to login page
       router.push('/login');
     }
   }, [router]);
@@ -72,13 +72,18 @@ export default function ProfilePage() {
         const ordersData = await ordersRes.json();
         
         let fetchedOrders = [];
-        if (Array.isArray(ordersData.data)) {
+        
+        if (ordersData.success && ordersData.data && Array.isArray(ordersData.data.data)) {
+          // Matches your nested JSON response (data.data)
+          fetchedOrders = ordersData.data.data;
+        } else if (Array.isArray(ordersData.data)) {
           fetchedOrders = ordersData.data;
         } else if (ordersData.data && Array.isArray(ordersData.data.orders)) {
           fetchedOrders = ordersData.data.orders;
         } else if (Array.isArray(ordersData)) {
           fetchedOrders = ordersData;
         }
+        
         setOrders(fetchedOrders);
         
       } catch (error) {
@@ -204,6 +209,7 @@ export default function ProfilePage() {
                           handleLogout();
                         } else {
                           setActiveTab(link.name);
+                          setSelectedOrder(null); // Reset order details when switching tabs
                         }
                       }}
                       className={`w-full flex items-center text-left gap-4 px-6 py-4 text-sm font-semibold transition-colors ${
@@ -219,7 +225,7 @@ export default function ProfilePage() {
             </ul>
           </div>
 
-          {/* Right Main Content Area (Conditionally Rendered based on Active Tab) */}
+          {/* Right Main Content Area */}
           <div className="flex-1 w-full flex flex-col gap-8">
             
             {/* 1. Profile Information Box */}
@@ -240,15 +246,12 @@ export default function ProfilePage() {
                 </div>
 
                 <div className="flex flex-col md:flex-row gap-10 md:gap-16 items-start">
-                  {/* Avatar Section */}
                   <div className="flex flex-col items-center gap-4">
                     <div className="w-32 h-32 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden border border-gray-300">
                       <User size={64} className="text-white" strokeWidth={1.5} />
                     </div>
-                
                   </div>
 
-                  {/* Info Details Section */}
                   <div className="flex-1 w-full grid grid-cols-1 gap-6">
                     <div className="flex justify-between items-center border-b border-gray-100 pb-4">
                       <div className="w-full">
@@ -328,47 +331,119 @@ export default function ProfilePage() {
             {activeTab === 'My Orders' && (
               <div className="bg-white border border-gray-200 p-0 overflow-hidden">
                 <div className="flex justify-between items-center p-8 border-b border-gray-100">
-                  <h2 className="text-base font-bold uppercase tracking-wide">ORDER HISTORY</h2>
+                  <h2 className="text-base font-bold uppercase tracking-wide">
+                    {selectedOrder ? `ORDER #${selectedOrder.id}` : 'ORDER HISTORY'}
+                  </h2>
                 </div>
 
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse min-w-[800px]">
-                    <thead>
-                      <tr className="bg-[#f9f9f9] text-[10px] font-bold uppercase tracking-widest text-gray-500 border-b border-gray-200">
-                        <th className="py-4 px-8 font-semibold">ORDER ID</th>
-                        <th className="py-4 px-8 font-semibold">DATE</th>
-                        <th className="py-4 px-8 font-semibold">TOTAL</th>
-                        <th className="py-4 px-8 font-semibold">STATUS</th>
-                        <th className="py-4 px-8 font-semibold text-right">ACTION</th>
-                      </tr>
-                    </thead>
-                    <tbody className="text-sm">
-                      {!Array.isArray(orders) || orders.length === 0 ? (
-                        <tr><td colSpan="5" className="py-6 px-8 text-center text-sm text-gray-500">No orders found.</td></tr>
-                      ) : (
-                        orders.map((order, idx) => (
-                          <tr key={order.id || idx} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
-                            <td className="py-6 px-8 font-semibold">#{order.id}</td>
-                            <td className="py-6 px-8 text-gray-500">{new Date(order.createdAt || order.date).toLocaleDateString()}</td>
-                            <td className="py-6 px-8 font-bold text-xs">₹{order.total || order.amount}</td>
-                            <td className="py-6 px-8">
-                              <span className={`text-[9px] font-bold uppercase px-2 py-1 tracking-wider ${
-                                (order.status || '').toUpperCase() === 'DELIVERED' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'
-                              }`}>
-                                {order.status || 'PROCESSING'}
-                              </span>
-                            </td>
-                            <td className="py-6 px-8 text-right">
-                              <Link href={`/orders/${order.id}`} className="text-[11px] font-bold uppercase tracking-widest flex items-center justify-end hover:text-gray-500 transition-colors">
-                                VIEW ORDER <ChevronRight size={14} className="ml-1" strokeWidth={2} />
-                              </Link>
-                            </td>
-                          </tr>
+                {selectedOrder ? (
+                  /* --- SINGLE ORDER DETAILS VIEW --- */
+                  <div className="p-8">
+                    <button 
+                      onClick={() => setSelectedOrder(null)}
+                      className="text-[11px] font-bold uppercase tracking-widest flex items-center mb-6 hover:text-gray-500 transition-colors"
+                    >
+                      <ChevronLeft size={14} className="mr-1" strokeWidth={2} /> BACK TO ORDERS
+                    </button>
+
+                    <div className="mb-8 border-b border-gray-100 pb-6 flex justify-between items-start">
+                      <div>
+                        <p className="text-sm text-gray-500 mb-1">Placed on: {new Date(selectedOrder.createdAt).toLocaleDateString()}</p>
+                        <p className="text-sm text-gray-500">Payment: {selectedOrder.paymentMethod} ({selectedOrder.paymentStatus})</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-lg font-black tracking-tight">₹{selectedOrder.total}</p>
+                        <span className={`text-[9px] font-bold uppercase px-2 py-1 tracking-wider mt-2 inline-block ${
+                          (selectedOrder.status || '').toUpperCase() === 'DELIVERED' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'
+                        }`}>
+                          {selectedOrder.status || 'PROCESSING'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500 mb-4">Items in your order</h3>
+                    <div className="grid grid-cols-1 gap-4">
+                      {selectedOrder.items && selectedOrder.items.length > 0 ? (
+                        selectedOrder.items.map((item) => (
+                          <div key={item.id} className="flex gap-6 border border-gray-100 p-4 items-center">
+                            {/* Product Image */}
+                            <div className="w-20 h-20 bg-gray-50 border border-gray-200 flex-shrink-0 relative overflow-hidden">
+                              {item.product?.images?.[0]?.imageUrl ? (
+                                <Image 
+                                  src={item.product.images[0].imageUrl} 
+                                  alt={item.product?.name || 'Product Image'}
+                                  fill
+                                  className="object-contain p-2"
+                                />
+                              ) : (
+                                <div className="w-full h-full flex items-center justify-center text-[10px] text-gray-400">No Img</div>
+                              )}
+                            </div>
+                            
+                            {/* Product Details */}
+                            <div className="flex-1">
+                              <h4 className="text-sm font-bold text-black">{item.product?.name || 'Unknown Product'}</h4>
+                              <p className="text-xs text-gray-500 mt-1">
+                                Size: {item.size} | Color: {item.color}
+                              </p>
+                            </div>
+
+                            {/* Price & Qty */}
+                            <div className="text-right flex-shrink-0">
+                              <p className="text-sm font-bold">₹{item.price}</p>
+                              <p className="text-xs text-gray-500 mt-1">Qty: {item.quantity}</p>
+                            </div>
+                          </div>
                         ))
+                      ) : (
+                        <p className="text-sm text-gray-500">No items found for this order.</p>
                       )}
-                    </tbody>
-                  </table>
-                </div>
+                    </div>
+                  </div>
+                ) : (
+                  /* --- ALL ORDERS TABLE VIEW --- */
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse min-w-[800px]">
+                      <thead>
+                        <tr className="bg-[#f9f9f9] text-[10px] font-bold uppercase tracking-widest text-gray-500 border-b border-gray-200">
+                          <th className="py-4 px-8 font-semibold">ORDER ID</th>
+                          <th className="py-4 px-8 font-semibold">DATE</th>
+                          <th className="py-4 px-8 font-semibold">TOTAL</th>
+                          <th className="py-4 px-8 font-semibold">STATUS</th>
+                          <th className="py-4 px-8 font-semibold text-right">ACTION</th>
+                        </tr>
+                      </thead>
+                      <tbody className="text-sm">
+                        {!Array.isArray(orders) || orders.length === 0 ? (
+                          <tr><td colSpan="5" className="py-6 px-8 text-center text-sm text-gray-500">No orders found.</td></tr>
+                        ) : (
+                          orders.map((order, idx) => (
+                            <tr key={order.id || idx} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
+                              <td className="py-6 px-8 font-semibold">#{order.id}</td>
+                              <td className="py-6 px-8 text-gray-500">{new Date(order.createdAt || order.date).toLocaleDateString()}</td>
+                              <td className="py-6 px-8 font-bold text-xs">₹{order.total || order.amount}</td>
+                              <td className="py-6 px-8">
+                                <span className={`text-[9px] font-bold uppercase px-2 py-1 tracking-wider ${
+                                  (order.status || '').toUpperCase() === 'DELIVERED' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'
+                                }`}>
+                                  {order.status || 'PROCESSING'}
+                                </span>
+                              </td>
+                              <td className="py-6 px-8 text-right">
+                                <button 
+                                  onClick={() => setSelectedOrder(order)} 
+                                  className="text-[11px] font-bold uppercase tracking-widest flex items-center justify-end hover:text-gray-500 transition-colors ml-auto"
+                                >
+                                  VIEW ORDER <ChevronRight size={14} className="ml-1" strokeWidth={2} />
+                                </button>
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </div>
             )}
 

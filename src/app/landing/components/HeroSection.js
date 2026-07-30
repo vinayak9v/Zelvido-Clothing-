@@ -33,18 +33,15 @@ export default function HeroSection() {
 
   // 1. Automatic Loop (Auto-Play) Logic
   useEffect(() => {
-    // Har 4.5 seconds me automatic slide change hogi
     autoPlayRef.current = setInterval(() => {
       nextSlide();
     }, 4500);
 
-    // Cleanup interval jab component unmount ho ya slide change ho
     return () => {
       if (autoPlayRef.current) clearInterval(autoPlayRef.current);
     };
   }, [activeSlide]);
 
-  // Manual Click handler jo interval ko reset karega taaki glitch na ho
   const handleManualNext = () => {
     if (autoPlayRef.current) clearInterval(autoPlayRef.current);
     nextSlide();
@@ -55,12 +52,10 @@ export default function HeroSection() {
     prevSlide();
   };
 
-
-  // 2. Initial Page Load Animation (Premium entrance)
+  // 2. Initial Page Load Animation
   useGSAP(() => {
     const tl = gsap.timeline();
 
-    // Text Elements Entrance with a modern Custom Ease Feel
     tl.from('.animate-text', {
       y: 60,
       opacity: 0,
@@ -69,38 +64,34 @@ export default function HeroSection() {
       ease: 'power4.out',
     });
 
-    // Features Bottom Bar entrance
     tl.from('.animate-feature', {
       y: 30,
       opacity: 0,
       duration: 1,
       stagger: 0.1,
       ease: 'power3.out',
-    }, '-=0.8'); // Starts slightly before text animation finishes
+    }, '-=0.8'); 
 
   }, { scope: containerRef });
 
-
-  // 3. Advanced Smooth Scrolling Image & Subtle Text Kinetic Transition
+  // 3. Advanced Smooth Scrolling Image & Subtle Text Transition
   useGSAP(() => {
-    // Ultimate Smooth Custom Transition for Image Wrapper
     gsap.fromTo(
       imageRef.current,
       { 
         opacity: 0, 
-        scale: 1.08,     // Thoda zoom-in se start hoga
-        clipPath: 'inset(0% 0% 0% 100%)', // Liquid reveal right to left effect
+        scale: 1.08, 
+        clipPath: 'inset(0% 0% 0% 100%)', 
       },
       { 
         opacity: 1, 
         scale: 1, 
         clipPath: 'inset(0% 0% 0% 0%)', 
         duration: 1.4, 
-        ease: 'power4.inOut' // Super fluid transitions
+        ease: 'power4.inOut' 
       }
     );
 
-    // Subtle micro-animation on title text when slide changes for micro-interaction premium feel
     gsap.fromTo('.animate-title-slide',
       { y: 15, opacity: 0.7 },
       { y: 0, opacity: 1, duration: 0.8, ease: 'power2.out' }
@@ -110,7 +101,7 @@ export default function HeroSection() {
 
 
   return (
-    <section ref={containerRef} className="relative w-full h-[90vh] bg-black text-white overflow-hidden flex flex-col justify-between font-sans select-none">
+    <section ref={containerRef} className="relative w-full min-h-[90vh] bg-black text-white overflow-hidden flex flex-col justify-between font-sans select-none">
       
       {/* Background Image Container */}
       <div className="absolute inset-0 w-full h-full md:w-[60%] md:left-[40%] z-0">
@@ -122,20 +113,20 @@ export default function HeroSection() {
               src={slides[activeSlide].image}
               alt="Viazo Sneakers"
               fill
-              className="object-cover md:object-contain object-right transform transition-transform duration-700 ease-out"
+              className="object-cover md:object-contain object-center md:object-right transform transition-transform duration-700 ease-out"
               priority
             />
           </div>
 
-          {/* Dark gradient fade over layout */}
-          <div className="absolute inset-0 bg-gradient-to-r from-black via-black/85 to-transparent md:w-1/2 pointer-events-none z-[1]" />
+          {/* Dark gradient fade: Bottom-up on mobile, Left-right on desktop */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/70 to-transparent md:bg-gradient-to-r md:from-black md:via-black/85 md:to-transparent md:w-1/2 pointer-events-none z-[1]" />
         </div>
       </div>
 
       {/* Main Content Component */}
-      <div className="relative z-10 flex-1 flex items-center px-8 md:px-20">
+      <div className="relative z-10 flex-1 flex items-center px-5 sm:px-8 md:px-20 pt-20 md:pt-0">
         
-        {/* Left Vertical Pagination Track */}
+        {/* Left Vertical Pagination Track (Desktop Only) */}
         <div className="hidden md:flex flex-col items-center gap-6 mr-16">
           {slides.map((slide, index) => (
             <div key={slide.id} className="flex flex-col items-center gap-2 cursor-pointer" onClick={() => {
@@ -151,68 +142,76 @@ export default function HeroSection() {
         </div>
 
         {/* Text Area Details */}
-        <div ref={textContainerRef} className="max-w-xl">
-          <p className="animate-text text-gray-400 text-xs tracking-[0.3em] font-black mb-4">
+        <div ref={textContainerRef} className="w-full max-w-xl">
+          <p className="animate-text text-gray-400 text-[10px] sm:text-xs tracking-[0.3em] font-black mb-3 md:mb-4">
             NEW COLLECTION 2026
           </p>
-          <h1 className="animate-text animate-title-slide text-5xl md:text-7xl font-extrabold uppercase leading-[1.1] mb-6 tracking-tight">
+          <h1 className="animate-text animate-title-slide text-4xl sm:text-5xl md:text-7xl font-extrabold uppercase leading-[1.1] mb-4 md:mb-6 tracking-tight">
             Move Bold. <br /> Live Fearless.
           </h1>
-          <p className="animate-text text-gray-400 text-sm md:text-base mb-10 max-w-sm leading-relaxed font-light">
-            Viazo is more than sneakers. <br /> It&apos;s a bold statement of who you are.
+          <p className="animate-text text-gray-300 text-sm md:text-base mb-8 md:mb-10 max-w-sm leading-relaxed font-light">
+            Viazo is more than sneakers. <br className="hidden sm:block" /> It&apos;s a bold statement of who you are.
           </p>
 
-          {/* Action Buttons */}
-          <div className="animate-text flex items-center gap-4">
-            <Link href='/shop'>
-            <button  className="bg-white text-black px-8 py-3.5 text-xs font-black tracking-widest hover:bg-gray-200 transition-all active:scale-95">
-              SHOP NOW
-            </button>
+          {/* Action Buttons (Stacked on mobile, side-by-side on sm+) */}
+          <div className="animate-text flex flex-col sm:flex-row items-center gap-3 sm:gap-4 w-full sm:w-auto">
+            <Link href='/shop' className="w-full sm:w-auto">
+              <button className="w-full bg-white text-black px-8 py-3.5 text-xs font-black tracking-widest hover:bg-gray-200 transition-all active:scale-95">
+                SHOP NOW
+              </button>
             </Link>
 
-            <Link href="/collections">
-            <button className="border-2 border-white text-white px-8 py-3.5 text-xs font-black tracking-widest hover:bg-white hover:text-black transition-all active:scale-95">
-              EXPLORE COLLECTIONS
-            </button>
+            <Link href="/collections" className="w-full sm:w-auto">
+              <button className="w-full border-2 border-white text-white px-8 py-3.5 text-xs font-black tracking-widest hover:bg-white hover:text-black transition-all active:scale-95">
+                EXPLORE COLLECTIONS
+              </button>
             </Link>
           </div>
         </div>
       </div>
 
       {/* Bottom Features Bar Component */}
-      <div className="relative z-10 w-full px-8 md:px-20 py-6 border-t border-gray-900 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 md:gap-0 bg-black/60 backdrop-blur-md">
+      <div className="relative z-10 w-full px-5 sm:px-8 md:px-20 py-6 mt-8 md:mt-0 border-t border-gray-900 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 lg:gap-0 bg-black/80 backdrop-blur-md">
         
-        <div className="flex flex-wrap gap-8 md:gap-16">
+       <div className="flex flex-row flex-nowrap items-center justify-between gap-1 sm:gap-5 md:gap-8 lg:gap-16 w-full lg:w-auto overflow-hidden">
+          
           {/* Feature Item 1 */}
-          <div className="animate-feature flex items-center gap-3.5">
-            <div className="p-2.5 bg-neutral-900 rounded-lg border border-neutral-800"><Truck className="text-white" size={20} strokeWidth={1.5} /></div>
+          <div className="animate-feature flex items-center gap-1.5 sm:gap-3.5 shrink-0">
+            <div className="p-1.5 sm:p-2.5 bg-neutral-900 rounded-lg border border-neutral-800 shrink-0">
+              <Truck className="text-white w-3.5 h-3.5 sm:w-[18px] sm:h-[18px]" strokeWidth={1.5} />
+            </div>
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider">Free Shipping</p>
-              <p className="text-[10px] text-gray-500 mt-0.5">On orders above ₹999</p>
+              <p className="text-[9px] sm:text-xs font-bold uppercase tracking-tight sm:tracking-wider whitespace-nowrap">Free Shipping</p>
+              <p className="hidden sm:block text-[10px] text-gray-500 mt-0.5">On orders above ₹999</p>
             </div>
           </div>
           
           {/* Feature Item 2 */}
-          <div className="animate-feature flex items-center gap-3.5">
-            <div className="p-2.5 bg-neutral-900 rounded-lg border border-neutral-800"><ShieldCheck className="text-white" size={20} strokeWidth={1.5} /></div>
+          <div className="animate-feature flex items-center gap-1.5 sm:gap-3.5 shrink-0">
+            <div className="p-1.5 sm:p-2.5 bg-neutral-900 rounded-lg border border-neutral-800 shrink-0">
+              <ShieldCheck className="text-white w-3.5 h-3.5 sm:w-[18px] sm:h-[18px]" strokeWidth={1.5} />
+            </div>
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider">1 Year Warranty</p>
-              <p className="text-[10px] text-gray-500 mt-0.5">For all products</p>
+              <p className="text-[9px] sm:text-xs font-bold uppercase tracking-tight sm:tracking-wider whitespace-nowrap">1 Yr Warranty</p>
+              <p className="hidden sm:block text-[10px] text-gray-500 mt-0.5">For all products</p>
             </div>
           </div>
 
           {/* Feature Item 3 */}
-          <div className="animate-feature flex items-center gap-3.5">
-            <div className="p-2.5 bg-neutral-900 rounded-lg border border-neutral-800"><RefreshCcw className="text-white" size={20} strokeWidth={1.5} /></div>
+          <div className="animate-feature flex items-center gap-1.5 sm:gap-3.5 shrink-0">
+            <div className="p-1.5 sm:p-2.5 bg-neutral-900 rounded-lg border border-neutral-800 shrink-0">
+              <RefreshCcw className="text-white w-3.5 h-3.5 sm:w-[18px] sm:h-[18px]" strokeWidth={1.5} />
+            </div>
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider">Easy Returns</p>
-              <p className="text-[10px] text-gray-500 mt-0.5">Simple 7-day process</p>
+              <p className="text-[9px] sm:text-xs font-bold uppercase tracking-tight sm:tracking-wider whitespace-nowrap">Easy Returns</p>
+              <p className="hidden sm:block text-[10px] text-gray-500 mt-0.5">Simple 7-day process</p>
             </div>
           </div>
+          
         </div>
 
         {/* Liquid Slider Navigation Controls */}
-        <div className="animate-feature flex items-center gap-4">
+        <div className="animate-feature flex items-center gap-4 w-full lg:w-auto justify-end lg:justify-start">
           <button 
             onClick={handleManualPrev}
             className="w-12 h-12 rounded-full border border-neutral-800 flex items-center justify-center hover:border-white hover:bg-white hover:text-black transition-all active:scale-90"

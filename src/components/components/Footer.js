@@ -85,11 +85,11 @@ export default function Footer() {
           <div>
             <h4 className="text-sm font-bold uppercase tracking-wider mb-6">Help</h4>
             <ul className="flex flex-col gap-3 text-[13px] text-gray-400">
-              <li><Link href="/faq" className="hover:text-white transition-colors">FAQ</Link></li>
-              <li><Link href="/shipping" className="hover:text-white transition-colors">Shipping & Delivery</Link></li>
-              <li><Link href="/returns" className="hover:text-white transition-colors">Returns & Exchange</Link></li>
-              <li><Link href="/track-order" className="hover:text-white transition-colors">Track Your Order</Link></li>
-              <li><Link href="/size-guide" className="hover:text-white transition-colors">Size Guide</Link></li>
+              <li><Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
+              <li><Link href="/terms" className="hover:text-white transition-colors">Terms & Conditions</Link></li>
+              <li><Link href="/returns" className="hover:text-white transition-colors">Refund & Cancellation Policy</Link></li>
+              <li><Link href="/Shipping" className="hover:text-white transition-colors">Shipping & Delivery Policy</Link></li>
+              <li><Link href="/size-guide" className="hover:text-white transition-colors">Return & Exchange Policy</Link></li>
             </ul>
           </div>
 
@@ -97,8 +97,8 @@ export default function Footer() {
           <div>
             <h4 className="text-sm font-bold uppercase tracking-wider mb-6">Contact Us</h4>
             <ul className="flex flex-col gap-3 text-[13px] text-gray-400 mb-8">
-              {/* <li><span className="text-white">Email:</span> support@viazo.com</li> */}
-              <li><span className="text-white">Phone:</span> +91 9111116588</li>
+              <li><span className="text-white">Email:</span> Viazocare@gmail.com</li>
+              <li><span className="text-white">Phone:</span> +91 8269203038</li>
               <li><span className="text-white">Address:</span> Viazo HQ, India</li>
             </ul> 
 

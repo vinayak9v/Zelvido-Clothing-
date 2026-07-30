@@ -1,4 +1,5 @@
 import { Geist, Geist_Mono } from "next/font/google";
+import Script from "next/script"; // <-- 1. Script import kiya
 import "./globals.css";
 import { Providers } from "./Providers";
 
@@ -11,6 +12,15 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
+
+// --- FIX: Viewport Configuration for Payment Gateways ---
+// Ye external gateways (jaise PhonePe/Cashfree) ko mobile par zoom ho kar break hone se rokega
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false, 
+};
 
 // Complete SEO & Metadata Configuration
 export const metadata = {
@@ -63,8 +73,14 @@ export default function RootLayout({ children }) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-white text-black">
+        {/* --- 2. Cashfree SDK Script Added Here --- */}
+        <Script 
+          src="https://sdk.cashfree.com/js/v3/cashfree.js" 
+          strategy="lazyOnload" 
+        />
+        
         <Providers>
-        {children}
+          {children}
         </Providers>
       </body>
     </html>

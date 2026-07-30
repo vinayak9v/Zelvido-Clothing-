@@ -9,6 +9,8 @@ import {
 import AddProduct from '../components/AddProduct';
 import CategoriesPage from '../components/CategoriesPage';
 import ProductsPage from '../components/ProductsPage';
+import OrdersPage from '../components/OrdersPage';
+import Customers from '../components/Customers';
 
 // ============================================================================
 // 1. MAIN DASHBOARD LAYOUT COMPONENT
@@ -26,16 +28,16 @@ export default function AdminDashboard() {
     { name: 'Orders', icon: ShoppingCart },
     { name: 'Products', icon: Box }, // Products has a submenu
     { name: 'Customers', icon: Users },
-    { name: 'Reviews', icon: Star },
-    { name: 'Coupons', icon: Tag },
-    { name: 'Reports', icon: BarChart2 },
+    // { name: 'Reviews', icon: Star },
+    // { name: 'Coupons', icon: Tag },
+    // { name: 'Reports', icon: BarChart2 },
   ];
 
   const settingsLinks = [
     { name: 'Settings', icon: Settings },
-    { name: 'Shipping', icon: Truck },
-    { name: 'Payments', icon: CreditCard },
-    { name: 'Notifications', icon: Bell },
+    // { name: 'Shipping', icon: Truck },
+    // { name: 'Payments', icon: CreditCard },
+    // { name: 'Notifications', icon: Bell },
   ];
 
   // Function to render the correct component based on activePage state
@@ -53,6 +55,8 @@ export default function AdminDashboard() {
         return <CategoriesPage />;
       case 'All Products':
         return <ProductsPage />;
+        case 'Customers':
+        return <Customers />;
       // Add more cases here as you build new components...
       default:
         return <PlaceholderPage pageName={activePage} />;
@@ -183,9 +187,6 @@ function DashboardHome() {
 }
 
 // Component 3: Dummy Page for "Orders"
-function OrdersPage() {
-  return <div><h1 className="text-2xl font-bold text-gray-900">Orders List</h1><p>Orders table will go here.</p></div>;
-}
 
 // Component 4: Dummy Page for "All Products"
 function AllProductsPage() {

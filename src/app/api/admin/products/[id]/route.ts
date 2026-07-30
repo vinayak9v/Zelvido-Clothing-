@@ -1,8 +1,11 @@
 // app/api/admin/products/[id]/route.ts
 
 import { NextRequest } from "next/server";
+import { writeFile, unlink } from "fs/promises";
+import path from "path";
 import db from "../../../../../lib/db";
 import { ok, fail } from "../../../../../lib/utils";
+
 
 // GET /api/admin/products/:id
 export async function GET(
@@ -66,6 +69,11 @@ export async function DELETE(
     const { id: idParam } = await params;
     const id = Number(idParam);
 
+    if (isNaN(id)) {
+      return fail("Invalid product id", 400);
+    }
+
+    // Check product exists
     const [products]: any = await db.query(
       "SELECT id FROM product WHERE id = ?",
       [id]
@@ -75,15 +83,39 @@ export async function DELETE(
       return fail("Product not found", 404);
     }
 
+    // Delete dependent records
+    await db.query(
+      "DELETE FROM orderitem WHERE productId = ?",
+      [id]
+    );
+
+    // These are optional because your DB already has ON DELETE CASCADE
+    await db.query(
+      "DELETE FROM productimage WHERE productId = ?",
+      [id]
+    );
+
+    await db.query(
+      "DELETE FROM productcolor WHERE productId = ?",
+      [id]
+    );
+
+    await db.query(
+      "DELETE FROM productsize WHERE productId = ?",
+      [id]
+    );
+
+    // Delete product
     await db.query(
       "DELETE FROM product WHERE id = ?",
       [id]
     );
 
     return ok({
-      message: "Product deleted",
+      message: "Product deleted successfully",
     });
   } catch (error: any) {
+    console.error("DELETE PRODUCT ERROR:", error);
     return fail(error.message);
   }
 }
@@ -97,8 +129,27 @@ export async function PUT(
     const { id: idParam } = await params;
     const id = Number(idParam);
 
-    const body = await req.json();
+    const formData = await req.formData();
 
+    // Text fields extract karein
+    const name = formData.get("name")?.toString();
+    const sku = formData.get("sku")?.toString();
+    const shortDescription = formData.get("shortDescription")?.toString();
+    const fullDescription = formData.get("fullDescription")?.toString();
+    const price = formData.get("price")?.toString();
+    const discountPrice = formData.get("discountPrice")?.toString();
+    const categoryId = formData.get("categoryId")?.toString();
+
+    // Colors, Sizes aur Existing Images (URLs)
+    const colorsField = formData.get("colors")?.toString();
+    const sizesField = formData.get("sizes")?.toString();
+    const existingImagesField = formData.get("existingImages")?.toString();
+    
+    const colors = colorsField ? JSON.parse(colorsField) : null;
+    const sizes = sizesField ? JSON.parse(sizesField) : null;
+    const existingImages: string[] = existingImagesField ? JSON.parse(existingImagesField) : [];
+
+    // Check product existence
     const [products]: any = await db.query(
       "SELECT * FROM product WHERE id = ?",
       [id]
@@ -110,10 +161,11 @@ export async function PUT(
 
     const product = products[0];
 
-    if (body.sku && body.sku !== product.sku) {
+    // SKU Validation
+    if (sku && sku.trim() !== product.sku) {
       const [skuExists]: any = await db.query(
         "SELECT id FROM product WHERE sku = ?",
-        [body.sku.trim()]
+        [sku.trim()]
       );
 
       if (skuExists.length > 0) {
@@ -121,6 +173,7 @@ export async function PUT(
       }
     }
 
+    // Update Product Details
     await db.query(
       `
       UPDATE product
@@ -136,25 +189,68 @@ export async function PUT(
       WHERE id = ?
       `,
       [
-        body.name ?? product.name,
-        body.sku ?? product.sku,
-        body.shortDescription ?? product.shortDescription,
-        body.fullDescription ?? product.fullDescription,
-        body.price ?? product.price,
-        body.discountPrice ?? product.discountPrice,
-        body.categoryId ?? product.categoryId,
+        name ? name.trim() : product.name,
+        sku ? sku.trim() : product.sku,
+        shortDescription !== undefined ? shortDescription : product.shortDescription,
+        fullDescription !== undefined ? fullDescription : product.fullDescription,
+        price ? Number(price) : product.price,
+        discountPrice !== undefined ? (discountPrice ? Number(discountPrice) : null) : product.discountPrice,
+        categoryId ? Number(categoryId) : product.categoryId,
         id,
       ]
     );
 
-    // Images replace
-    if (body.images) {
-      await db.query(
-        "DELETE FROM productimage WHERE productId = ?",
-        [id]
-      );
+    // --- SMART IMAGE HANDLING ---
+    // 1. Database se sabhi current images fetch karein
+    const [currentImagesDb]: any = await db.query(
+      "SELECT imageUrl FROM productimage WHERE productId = ?",
+      [id]
+    );
 
-      for (const imageUrl of body.images) {
+    const currentImageUrls = currentImagesDb.map((img: any) => img.imageUrl);
+
+    // 2. Wo images jo user ne hata di hain (frontend par ab nahi hain), unhe server se delete karein
+    const imagesToDelete = currentImageUrls.filter((url: string) => !existingImages.includes(url));
+    
+    for (const imgUrl of imagesToDelete) {
+      try {
+        if (imgUrl.startsWith("/uploads/")) {
+          const filePath = path.join(process.cwd(), "public", imgUrl);
+          await unlink(filePath);
+        }
+      } catch (err) {
+        // Ignore error if file doesn't exist
+      }
+    }
+
+    // 3. Database se sabhi purani entries hata kar, sirf `existingImages` rakhein
+    await db.query("DELETE FROM productimage WHERE productId = ?", [id]);
+
+    for (const imgUrl of existingImages) {
+      await db.query(
+        "INSERT INTO productimage (productId, imageUrl) VALUES (?, ?)",
+        [id, imgUrl]
+      );
+    }
+
+    // 4. Nayi uploaded files ko process karke database mein jod dein
+    const newImageFiles = formData.getAll("images") as File[];
+    
+    for (const file of newImageFiles) {
+      if (file && typeof file === "object" && file.size > 0) {
+        const bytes = await file.arrayBuffer();
+        const buffer = Buffer.from(bytes);
+
+        const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+        const filename = `${uniqueSuffix}-${file.name.replace(/\s+/g, "_")}`;
+        
+        const uploadDir = path.join(process.cwd(), "public", "uploads");
+        const filePath = path.join(uploadDir, filename);
+
+        await writeFile(filePath, buffer);
+
+        const imageUrl = `/uploads/${filename}`;
+
         await db.query(
           "INSERT INTO productimage (productId, imageUrl) VALUES (?, ?)",
           [id, imageUrl]
@@ -162,14 +258,10 @@ export async function PUT(
       }
     }
 
-    // Colors replace
-    if (body.colors) {
-      await db.query(
-        "DELETE FROM productcolor WHERE productId = ?",
-        [id]
-      );
-
-      for (const color of body.colors) {
+    // Colors replace (agar bheje gaye hain)
+    if (colors !== null) {
+      await db.query("DELETE FROM productcolor WHERE productId = ?", [id]);
+      for (const color of colors) {
         await db.query(
           "INSERT INTO productcolor (productId, color) VALUES (?, ?)",
           [id, color]
@@ -177,14 +269,10 @@ export async function PUT(
       }
     }
 
-    // Sizes replace
-    if (body.sizes) {
-      await db.query(
-        "DELETE FROM productsize WHERE productId = ?",
-        [id]
-      );
-
-      for (const size of body.sizes) {
+    // Sizes replace (agar bheje gaye hain)
+    if (sizes !== null) {
+      await db.query("DELETE FROM productsize WHERE productId = ?", [id]);
+      for (const size of sizes) {
         await db.query(
           "INSERT INTO productsize (productId, size) VALUES (?, ?)",
           [id, size]
@@ -193,7 +281,12 @@ export async function PUT(
     }
 
     const [updated]: any = await db.query(
-      "SELECT * FROM product WHERE id = ?",
+      `
+      SELECT p.*, c.name as categoryName
+      FROM product p
+      LEFT JOIN category c ON c.id = p.categoryId
+      WHERE p.id = ?
+      `,
       [id]
     );
 

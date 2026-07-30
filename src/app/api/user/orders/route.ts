@@ -11,6 +11,7 @@ import {
 } from "../../../../lib/utils";
 
 // GET /api/user/orders?page=1&limit=10
+// GET /api/user/orders?page=1&limit=10
 export async function GET(req: NextRequest) {
   try {
     const result = await requireUser(req);
@@ -21,15 +22,14 @@ export async function GET(req: NextRequest) {
 
     const userId = result;
 
-    const { page, limit, skip } =
-      parsePagination(req.url);
+    const { page, limit, skip } = parsePagination(req.url);
 
     const [orders]: any = await db.query(
       `
       SELECT
         o.*,
 
-        a.id as addressId,
+        a.id AS addressId,
         a.label,
         a.line1,
         a.line2,
@@ -44,6 +44,7 @@ export async function GET(req: NextRequest) {
         ON a.id = o.addressId
 
       WHERE o.userId = ?
+      AND o.status = 'CONFIRMED'
 
       ORDER BY o.createdAt DESC
 
@@ -58,7 +59,7 @@ export async function GET(req: NextRequest) {
         SELECT
           oi.*,
 
-          p.id as productId,
+          p.id AS productId,
           p.name,
           p.sku,
 
@@ -67,7 +68,7 @@ export async function GET(req: NextRequest) {
             FROM productimage pi
             WHERE pi.productId = p.id
             LIMIT 1
-          ) as imageUrl
+          ) AS imageUrl
 
         FROM orderitem oi
 
@@ -91,7 +92,11 @@ export async function GET(req: NextRequest) {
       };
 
       order.items = items.map((item: any) => ({
-        ...item,
+        id: item.id,
+        quantity: item.quantity,
+        price: item.price,
+        size: item.size,
+        color: item.color,
         product: {
           id: item.productId,
           name: item.name,
@@ -105,9 +110,10 @@ export async function GET(req: NextRequest) {
 
     const [countRows]: any = await db.query(
       `
-      SELECT COUNT(*) as total
+      SELECT COUNT(*) AS total
       FROM orders
       WHERE userId = ?
+      AND status = 'CONFIRMED'
       `,
       [userId]
     );
@@ -122,6 +128,7 @@ export async function GET(req: NextRequest) {
         limit
       )
     );
+
   } catch (error: any) {
     return fail(error.message);
   }

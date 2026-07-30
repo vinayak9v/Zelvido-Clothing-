@@ -8,23 +8,23 @@ export default function AboutPage() {
   const coreValues = [
     {
       icon: <ShieldCheck size={28} strokeWidth={1.5} />,
-      title: "Authenticity",
-      description: "Every drop is 100% verified. We believe in keeping sneaker culture real, transparent, and built on trust."
+      title: "Quality & Trust",
+      description: "Operating transparently under GST: 23DRTPR1019D1ZU, we build long-term business relationships based on trust, quality, and service."
     },
     {
       icon: <Zap size={28} strokeWidth={1.5} />,
-      title: "Innovation",
-      description: "From our digital platforms to our physical packaging, we are constantly pushing the boundaries of retail."
+      title: "Durability & Style",
+      description: "We combine modern designs with strong materials to deliver durable, comfortable, and affordable footwear for active lifestyles."
     },
     {
       icon: <Users size={28} strokeWidth={1.5} />,
-      title: "Community First",
-      description: "Viazo isn't just a store; it's a movement. We empower creators, collectors, and casual wearers alike."
+      title: "Customer First",
+      description: "Customer satisfaction is our top priority. Whether you are a retail buyer or a bulk buyer, we ensure every pair meets your expectations."
     },
     {
       icon: <Globe size={28} strokeWidth={1.5} />,
-      title: "Global Reach",
-      description: "Sneaker culture has no borders. We curate styles from around the world and deliver them straight to your door."
+      title: "Nationwide Reach",
+      description: "From our Delhi manufacturing unit to our Indore distribution center, we ensure timely delivery to customers across India."
     }
   ];
 
@@ -65,17 +65,25 @@ export default function AboutPage() {
           {/* Right: Text Content */}
           <div className="w-full lg:w-1/2 flex flex-col justify-center">
             <h2 className="text-3xl md:text-4xl font-extrabold text-black uppercase tracking-tight mb-6">
-              Redefining Sneaker Culture For The Modern Era.
+              Welcome to VIAZO ENTERPRISES
             </h2>
             <div className="space-y-6 text-gray-600 text-sm md:text-base leading-relaxed">
               <p>
-                Founded in 2024, Viazo started with a simple idea: access to premium, authentic sneakers and streetwear shouldn't be complicated. We saw a gap between the passionate community and the chaotic secondary market, and we set out to bridge it.
+                Founded by <strong>Yogendra Singh Rajput</strong>, VIAZO was created with a vision to provide durable and affordable footwear for every customer. We believe that good footwear is not just about fashion—it is about comfort, confidence, and long-lasting performance.
               </p>
               <p>
-                We are more than just a retailer. We are curators of style, deeply embedded in the culture we represent. Our team consists of industry veterans, passionate collectors, and forward-thinking technologists working together to build a seamless shopping experience.
+                We specialize in manufacturing and supplying high-quality shoes designed for daily wear, work, and active lifestyles. Our focus is on combining modern designs with strong materials to ensure every pair meets customer expectations.
               </p>
               <p>
-                Whether you are hunting for a rare grail, looking for your daily beaters, or exploring upcoming streetwear trends, Viazo is built for every version of you.
+                Our manufacturing unit is located in Delhi, where we maintain quality production standards and efficient manufacturing processes. Our head office and distribution center is located at:
+                <br />
+                <span className="block mt-2 font-medium text-black">
+                  409 Agrawal Compound, Industrial Area,<br />
+                  Indore – 452010, Madhya Pradesh, India
+                </span>
+              </p>
+              <p>
+                From manufacturing to distribution, we work with dedication to ensure timely delivery and consistent product quality across every order. As we continue to grow, our mission remains simple: To deliver reliable, stylish, and value-for-money footwear to customers across India. Thank you for being a part of the VIAZO journey.
               </p>
             </div>
           </div>
@@ -116,10 +124,10 @@ export default function AboutPage() {
       {/* Join the Movement CTA */}
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 w-full text-center mt-24">
         <h2 className="text-3xl md:text-4xl font-extrabold text-black uppercase tracking-tight mb-4">
-          Join The Movement
+          Partner With Us
         </h2>
         <p className="text-gray-500 mb-10 max-w-2xl mx-auto">
-          Become a part of the Viazo community to get exclusive access to drops, members-only offers, and faster checkout.
+          Experience the VIAZO difference. Whether you're shopping for yourself or looking for a reliable wholesale partner, we are ready to deliver.
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <Link 
@@ -129,10 +137,10 @@ export default function AboutPage() {
             Shop Collections
           </Link>
           <Link 
-            href="/register" 
+            href="/contact" 
             className="group w-full sm:w-auto flex items-center justify-center gap-2 bg-transparent text-black border border-black text-[11px] font-bold uppercase tracking-widest py-4 px-10 hover:bg-black hover:text-white transition-colors"
           >
-            Create Account
+            Contact For Bulk
             <ArrowRight size={14} strokeWidth={2.5} className="transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
         </div>

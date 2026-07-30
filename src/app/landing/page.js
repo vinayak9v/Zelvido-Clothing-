@@ -10,6 +10,7 @@ import Navbar from '../../components/components/Navbar'
 import Footer from '../../components/components/Footer'
 import MarqueeSection from './components/MarqueeSection'
 import ReelsSection from './components/ReelsSection'
+import BrandStoryVideo from './components/BrandStoryVideo'
 
 
 function Landing() {
@@ -21,6 +22,7 @@ function Landing() {
       <CollectionsSection/>
       <FeaturedProducts/>
       <MarqueeSection/>
+      <BrandStoryVideo/>
       
       {/* <BannerSection/> */}
       <ScrollShowcase/>

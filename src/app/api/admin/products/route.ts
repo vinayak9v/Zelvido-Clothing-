@@ -2,30 +2,35 @@
 
 import { NextRequest } from "next/server";
 import db from "../../../../lib/db";
+import { writeFile } from "fs/promises";
+import path from "path";
 import { ok, fail, parsePagination, paginated } from "../../../../lib/utils";
 
 // POST /api/admin/products
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const formData = await req.formData();
 
-    const {
-      name,
-      sku,
-      shortDescription,
-      fullDescription,
-      price,
-      discountPrice,
-      categoryId,
-      images = [],
-      colors = [],
-      sizes = [],
-    } = body;
+    // Text fields extract karein
+    const name = formData.get("name")?.toString();
+    const sku = formData.get("sku")?.toString();
+    const shortDescription = formData.get("shortDescription")?.toString();
+    const fullDescription = formData.get("fullDescription")?.toString();
+    const price = formData.get("price")?.toString();
+    const discountPrice = formData.get("discountPrice")?.toString();
+    const categoryId = formData.get("categoryId")?.toString();
 
+    // Arrays/JSON fields agar frontend se JSON string ya multiple values aa rahe hain
+    const colorsField = formData.get("colors")?.toString();
+    const sizesField = formData.get("sizes")?.toString();
+    
+    const colors = colorsField ? JSON.parse(colorsField) : [];
+    const sizes = sizesField ? JSON.parse(sizesField) : [];
+
+    // Validation
     if (!name?.trim()) return fail("Product name is required");
     if (!sku?.trim()) return fail("SKU is required");
-    if (!price || isNaN(Number(price)))
-      return fail("Valid price is required");
+    if (!price || isNaN(Number(price))) return fail("Valid price is required");
     if (!categoryId) return fail("Category is required");
 
     // Check SKU
@@ -77,36 +82,54 @@ export async function POST(req: NextRequest) {
 
     const productId = result.insertId;
 
-    // Images
-    for (const imageUrl of images) {
-      await db.query(
-        `
-        INSERT INTO productimage
-        (productId, imageUrl)
-        VALUES (?, ?)
-        `,
-        [productId, imageUrl]
-      );
+    // Handle Image Uploads (Multiple files support)
+    const imageFiles = formData.getAll("images") as File[];
+
+    for (const file of imageFiles) {
+      if (file && typeof file === "object" && file.size > 0) {
+        const bytes = await file.arrayBuffer();
+        const buffer = Buffer.from(bytes);
+
+        // Unique filename generate karein taaki naam duplicate na ho
+        const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+        const filename = `${uniqueSuffix}-${file.name.replace(/\s+/g, "_")}`;
+        
+        // Path set karein: public/uploads/filename
+        const uploadDir = path.join(process.cwd(), "public", "uploads");
+        const filePath = path.join(uploadDir, filename);
+
+        // File ko local folder mein save karein
+        await writeFile(filePath, buffer);
+
+        // Database mein public URL save karein (e.g., /uploads/filename)
+        const imageUrl = `/uploads/${filename}`;
+
+        await db.query(
+          `
+          INSERT INTO productimage (productId, imageUrl)
+          VALUES (?, ?)
+          `,
+          [productId, imageUrl]
+        );
+      }
     }
 
-    // Colors
+    // Colors insert karein
     for (const color of colors) {
       await db.query(
         `
-        INSERT INTO productcolor
-        (productId, color)
+        INSERT INTO productcolor (productId, color)
         VALUES (?, ?)
         `,
         [productId, color]
       );
     }
 
-    // Sizes
+    // Sizes insert karein
     for (const size of sizes) {
       await db.query(
         `
-        INSERT INTO productsize
-        (productId, size)
+        INSERT INTO productsize (productId, size)
         VALUES (?, ?)
         `,
         [productId, size]
@@ -128,7 +151,6 @@ export async function POST(req: NextRequest) {
     return fail(error.message);
   }
 }
-
 // GET /api/admin/products
 export async function GET(req: NextRequest) {
   try {

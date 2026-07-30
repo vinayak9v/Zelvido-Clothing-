@@ -10,20 +10,20 @@ const MarqueeSection = () => {
   const row2Ref = useRef(null);
 
   const imagesRow1 = [
-    "/v1.jpeg", "/v2.jpeg", "/v3.jpeg", "/v4.jpeg",
-    "/v5.jpeg", "/v6.jpeg", "/v7.jpeg", "/v8.jpeg",
+    "at/v1.png", "at/v2.png", "at/v3.png", "at/v4.png",
+    "at/v5.png", "at/v6.png", "at/v7.png", "at/v8.png",
   ];
 
   const imagesRow2 = [
-    "/v9.jpeg", "/v10.jpeg", "/v11.jpeg", "/v12.jpeg",
-    "/v13.jpeg", "/v14.jpeg", "/v15.jpeg", "/v16.jpeg",
+    "at/v9.png", "at/v10.png", "at/v11.png", "at/v12.png",
+    "at/v13.png", "at/v14.png", "at/v15.png", "at/v16.png","at/v17.png",
   ];
 
   useEffect(() => {
     // gsap.context helps clean up animations when component unmounts
     let ctx = gsap.context(() => {
       
-      // 1. EXTRA ANIMATION: Title Text Fade In & Slide Up
+      // 1. Title Text Fade In & Slide Up
       gsap.from(textRef.current, {
         y: 40,
         opacity: 0,
@@ -31,12 +31,12 @@ const MarqueeSection = () => {
         ease: "power3.out",
       });
 
-      // 2. EXTRA ANIMATION: Images Pop-in Effect
+      // 2. Images Pop-in Effect
       gsap.from(".gallery-img", {
         scale: 0.8,
         opacity: 0,
         duration: 1,
-        stagger: 0.05, // Ek ke baad ek image aayegi
+        stagger: 0.05, 
         ease: "back.out(1.5)",
       });
 
@@ -44,7 +44,7 @@ const MarqueeSection = () => {
       const tween1 = gsap.to(row1Ref.current, {
         xPercent: -50,
         ease: "none",
-        duration: 25, // Normal base duration
+        duration: 25, 
         repeat: -1,
       });
 
@@ -55,47 +55,53 @@ const MarqueeSection = () => {
         {
           xPercent: 0,
           ease: "none",
-          duration: 25, // Normal base duration
+          duration: 25, 
           repeat: -1,
         }
       );
 
       // --- FAST TO SLOW LOGIC ---
-      
-      // Ekdam fast speed (20x speed) se start hoga
       tween1.timeScale(20);
       tween2.timeScale(20);
 
-      // Thik 3 seconds baad slow down hona start hoga
       gsap.to([tween1, tween2], {
-        timeScale: 1, // Wapas normal speed (1x) pe aayega
-        duration: 2.5, // Dheere-dheere slow hone me 2.5s lagenge (premium feel)
-        ease: "expo.out", // Smooth deceleration (car ke brake jaisa)
-        delay: 3, // Start hone ke 3 seconds baad ye chalega
+        timeScale: 1, 
+        duration: 2.5, 
+        ease: "expo.out", 
+        delay: 3, 
       });
 
     }, sectionRef);
 
-    return () => ctx.revert(); // Cleanup
+    return () => ctx.revert(); 
   }, []);
 
   return (
-    <section ref={sectionRef} className="bg-black py-20 overflow-hidden relative">
+    <section ref={sectionRef} className="bg-black py-10 md:py-10 overflow-hidden relative">
+      
       {/* Title / Heading for the section */}
-      <div className="container mx-auto px-6 mb-12" ref={textRef}>
-        <h2 className="text-white text-4xl font-bold uppercase tracking-wide">
+      {/* Margin-bottom adjust kiya mobile ke liye (mb-6) aur text size (text-2xl) */}
+      <div className="container mx-auto px-4 md:px-6 mb-6 md:mb-12" ref={textRef}>
+        <h2 className="text-white text-2xl md:text-4xl font-bold uppercase tracking-wide">
           Trending <span className="text-gray-500"></span>
         </h2>
       </div>
 
       {/* Row 1 - Moving Left */}
-      <div className="flex w-max mb-8" ref={row1Ref}>
+      {/* Mobile par rows ke beech ka gap kam kiya hai (mb-4) */}
+      <div className="flex w-max mb-4 md:mb-8" ref={row1Ref}>
         {[...imagesRow1, ...imagesRow1].map((src, index) => (
-          <div key={index} className="gallery-img w-[300px] md:w-[400px] mx-4 shrink-0">
+          <div 
+            key={index} 
+            // Width Responsive: Mobile -> 180px, Tablet -> 250px, Laptop -> 350px, Desktop -> 400px
+            // Margin (Gap): Mobile -> mx-2, Desktop -> mx-4
+            className="gallery-img w-[180px] sm:w-[250px] md:w-[350px] lg:w-[400px] mx-2 md:mx-4 shrink-0"
+          >
             <img
               src={src}
               alt={`Gallery 1 - ${index}`}
-              className="w-full h-[250px] object-cover rounded-xl border border-gray-800 grayscale hover:grayscale-0 transition-all duration-500"
+              // Height Responsive: Mobile -> 150px, Tablet -> 200px, Desktop -> 250px
+              className="w-full h-[150px] sm:h-[200px] md:h-[250px] object-cover rounded-lg md:rounded-xl border border-gray-800 grayscale hover:grayscale-0 transition-all duration-500"
             />
           </div>
         ))}
@@ -104,19 +110,23 @@ const MarqueeSection = () => {
       {/* Row 2 - Moving Right */}
       <div className="flex w-max" ref={row2Ref}>
         {[...imagesRow2, ...imagesRow2].map((src, index) => (
-          <div key={index} className="gallery-img w-[300px] md:w-[400px] mx-4 shrink-0">
+          <div 
+            key={index} 
+            className="gallery-img w-[180px] sm:w-[250px] md:w-[350px] lg:w-[400px] mx-2 md:mx-4 shrink-0"
+          >
             <img
               src={src}
               alt={`Gallery 2 - ${index}`}
-              className="w-full h-[250px] object-cover rounded-xl border border-gray-800 grayscale hover:grayscale-0 transition-all duration-500"
+              className="w-full h-[150px] sm:h-[200px] md:h-[250px] object-cover rounded-lg md:rounded-xl border border-gray-800 grayscale hover:grayscale-0 transition-all duration-500"
             />
           </div>
         ))}
       </div>
 
-      {/* Gradient overlays for smooth fading at the screen edges */}
-      <div className="absolute top-0 left-0 w-32 h-full bg-gradient-to-r from-black to-transparent pointer-events-none z-10"></div>
-      <div className="absolute top-0 right-0 w-32 h-full bg-gradient-to-l from-black to-transparent pointer-events-none z-10"></div>
+      {/* Gradient overlays */}
+      {/* Mobile par overlay width (w-12) kam ki gayi hai taaki images chipi hui na lagein */}
+      <div className="absolute top-0 left-0 w-12 md:w-32 h-full bg-gradient-to-r from-black to-transparent pointer-events-none z-10"></div>
+      <div className="absolute top-0 right-0 w-12 md:w-32 h-full bg-gradient-to-l from-black to-transparent pointer-events-none z-10"></div>
     </section>
   );
 };
