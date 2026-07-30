@@ -14,10 +14,6 @@ export default function ProductManagement() {
 
   // --- FORM STATE ---
   const [editId, setEditId] = useState(null);
-<<<<<<< HEAD
-=======
-  const [originalData, setOriginalData] = useState(null); // Used to track changes for PUT
->>>>>>> 2b82d4d (push)
   
   const [formData, setFormData] = useState({
     name: '',
@@ -46,16 +42,10 @@ export default function ProductManagement() {
       const response = await fetch('/api/admin/products');
       if (response.ok) {
         const result = await response.json();
-<<<<<<< HEAD
         if (result.success && result.data && result.data.data) {
           setProducts(result.data.data);
         } else if (result.success && Array.isArray(result.data)) {
           setProducts(result.data);
-=======
-        // Matching your provided API response structure
-        if (result.success && result.data && result.data.data) {
-          setProducts(result.data.data);
->>>>>>> 2b82d4d (push)
         }
       }
     } catch (error) {
@@ -107,10 +97,6 @@ export default function ProductManagement() {
   // --- OPEN FORM FOR ADDING ---
   const handleAddClick = () => {
     setEditId(null);
-<<<<<<< HEAD
-=======
-    setOriginalData(null);
->>>>>>> 2b82d4d (push)
     setFormData({ name: '', sku: '', shortDescription: '', fullDescription: '', price: '', discountPrice: '', categoryId: '' });
     setLocalImages([]);
     setColors([]);
@@ -129,14 +115,8 @@ export default function ProductManagement() {
       const response = await fetch(`/api/admin/products/${id}`);
       if (response.ok) {
         const product = await response.json();
-<<<<<<< HEAD
         const data = product.data || product;
 
-=======
-        const data = product.data || product; // Adjust based on your single-GET API structure
-
-        // Populate Form Data
->>>>>>> 2b82d4d (push)
         const mappedFormData = {
           name: data.name || '',
           sku: data.sku || '',
@@ -151,27 +131,13 @@ export default function ProductManagement() {
         setColors(data.colors || []);
         setSizes(data.sizes || []);
 
-
         // Map existing images from API (e.g., /uploads/filename.jpg)
-
-        // Map existing images so they show up in the preview grid
-
         const mappedImages = (data.images || []).map(url => ({
           isExisting: true,
           preview: url,
           url: url
         }));
         setLocalImages(mappedImages);
-
-
-        // Save original data to diff later
-        setOriginalData({
-          ...mappedFormData,
-          colors: data.colors || [],
-          sizes: data.sizes || [],
-          images: data.images || []
-        });
-
       }
     } catch (error) {
       console.error('Failed to fetch product details:', error);
@@ -218,7 +184,7 @@ export default function ProductManagement() {
   };
   const removeImage = (indexToRemove) => setLocalImages((prev) => prev.filter((_, index) => index !== indexToRemove));
 
-
+  // --- SAVE PRODUCT (POST or PUT with FormData) ---
   const handleSaveProduct = async () => {
     if (!formData.name || !formData.categoryId || !formData.price) {
       alert('Please fill the required fields: Name, Category, and Price.');
@@ -226,7 +192,6 @@ export default function ProductManagement() {
     }
 
     setIsSaving(true);
-
     setUploadProgress(editId ? 'Updating product...' : 'Saving product...');
     
     try {
@@ -236,26 +201,6 @@ export default function ProductManagement() {
       Object.keys(formData).forEach(key => {
         if (formData[key] !== null && formData[key] !== undefined) {
           dataToSend.append(key, formData[key]);
-
-    setUploadProgress('Uploading images...');
-    
-    try {
-      // 1. Upload only NEW images to Cloudinary
-      const finalImageUrls = [];
-      for (let i = 0; i < localImages.length; i++) {
-        const item = localImages[i];
-        if (item.isExisting) {
-          finalImageUrls.push(item.url);
-        } else {
-          const uploadData = new FormData();
-          uploadData.append('file', item.file);
-          uploadData.append('upload_preset', process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET);
-
-          const res = await fetch(`https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload`, { method: 'POST', body: uploadData });
-          const data = await res.json();
-          if (data.secure_url) finalImageUrls.push(data.secure_url);
-          else throw new Error('Image upload failed');
-
         }
       });
 
@@ -288,64 +233,12 @@ export default function ProductManagement() {
       const response = await fetch(endpoint, {
         method: method,
         body: dataToSend, // Browser automatically sets multipart/form-data headers
-
-      setUploadProgress('Saving product details...');
-
-      let payload = {};
-      let endpoint = '/api/admin/products';
-      let method = 'POST';
-
-      if (editId && originalData) {
-        // --- PUT: Only send changed data ---
-        method = 'PUT';
-        endpoint = `/api/admin/products/${editId}`;
-
-        // Compare text/number fields
-        Object.keys(formData).forEach(key => {
-          if (String(formData[key]) !== String(originalData[key])) {
-            payload[key] = key.includes('Price') || key === 'categoryId' ? Number(formData[key]) : formData[key];
-          }
-        });
-
-        // Compare arrays
-        if (JSON.stringify(colors) !== JSON.stringify(originalData.colors)) payload.colors = colors;
-        if (JSON.stringify(sizes) !== JSON.stringify(originalData.sizes)) payload.sizes = sizes;
-        if (JSON.stringify(finalImageUrls) !== JSON.stringify(originalData.images)) payload.images = finalImageUrls;
-
-        if (Object.keys(payload).length === 0) {
-          alert("No changes detected.");
-          setIsSaving(false);
-          setUploadProgress('');
-          return;
-        }
-      } else {
-        // --- POST: Send everything ---
-        payload = {
-          ...formData,
-          price: Number(formData.price),
-          discountPrice: formData.discountPrice ? Number(formData.discountPrice) : null,
-          categoryId: Number(formData.categoryId),
-          images: finalImageUrls,
-          colors: colors,
-          sizes: sizes,
-        };
-      }
-
-      // 2. Submit to Backend
-      const response = await fetch(endpoint, {
-        method: method,
-        headers: { 'Content-Type': 'application/json' },
-
       });
 
       if (response.ok) {
         alert(`Product ${editId ? 'updated' : 'saved'} successfully!`);
-
         fetchProducts();
-
-        fetchProducts(); // Refresh list
-        setView('list'); // Go back to list view
-
+        setView('list');
       } else {
         const errorData = await response.json();
         alert(`Failed to save: ${errorData.message || 'Unknown error'}`);
@@ -557,11 +450,7 @@ export default function ProductManagement() {
               <label className="block text-xs font-medium text-gray-700 mb-2">Select Color</label>
               <div className="flex items-center gap-3 mb-3">
                 <input type="color" value={colorInput} onChange={(e) => setColorInput(e.target.value)} className="w-10 h-10 p-0 border-0 rounded cursor-pointer" />
-
                 <button type="button" onClick={handleAddColor} className="bg-black text-white px-4 py-2 text-xs font-bold rounded-lg hover:bg-gray-800 transition-colors">
-
-                <button onClick={handleAddColor} className="bg-black text-white px-4 py-2 text-xs font-bold rounded-lg hover:bg-gray-800 transition-colors">
-
                   Add Color
                 </button>
               </div>
@@ -570,11 +459,7 @@ export default function ProductManagement() {
                 {colors.map((color, index) => (
                   <div key={index} className="relative group">
                     <div className="w-8 h-8 rounded-full border border-gray-300 shadow-sm" style={{ backgroundColor: color }}></div>
-
                     <button type="button" onClick={() => removeColor(color)} className="absolute -top-2 -right-2 w-4 h-4 bg-white border border-gray-200 rounded-full flex items-center justify-center text-gray-500 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity">
-
-                    <button onClick={() => removeColor(color)} className="absolute -top-2 -right-2 w-4 h-4 bg-white border border-gray-200 rounded-full flex items-center justify-center text-gray-500 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity">
-
                       <X size={10} />
                     </button>
                   </div>

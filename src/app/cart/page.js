@@ -2,10 +2,6 @@
 "use client";
 import React, { Suspense } from 'react'
 
-
-"use client"; 
-import React from 'react'
-
 import Navbar from '../../components/components/Navbar'
 
 import CartPage from './components/CartPage'
@@ -20,9 +16,6 @@ function page() {
         <CartPage/>
       </Suspense>
       {/* <Footer/> */}
-
-      <CartPage/>
-      <Footer/>
 
       <CartPage/>
       <Footer/>
