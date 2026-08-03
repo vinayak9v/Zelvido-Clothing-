@@ -103,12 +103,13 @@ export default function ScrollShowcase() {
             {/* Image Container - Responsive Width & Height */}
             <div className="relative w-full max-w-[500px] h-[50vh] md:h-[600px] overflow-hidden rounded-xl">
                <Image 
-                 src="/add.png" 
+                 src="/scrq.png" 
                  alt="Gravity Defying Sneaker" 
                  fill 
                  className="object-cover"
                />
             </div>
+
           </div>
         </div>
       </section>
@@ -153,16 +154,6 @@ export default function ScrollShowcase() {
   />
 </div>
 
-          <div className="w-full aspect-[9/16] relative bg-black">
-            <iframe
-              className="absolute top-0 left-0 w-full h-full object-cover pointer-events-none scale-105" 
-              src="https://www.youtube.com/embed/5SXaeYOG20k?autoplay=1&mute=1&loop=1&playlist=5SXaeYOG20k&controls=0&showinfo=0"
-              title="Viazo Runner Sneaker Reel"
-              frameBorder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            ></iframe>
-          </div>
 
 
           <div className="p-4 md:p-5 bg-white">
@@ -183,7 +174,7 @@ export default function ScrollShowcase() {
           {/* Image 2 Container */}
           <div className="parallax-card relative w-full h-[400px] sm:h-[500px] md:h-[700px] md:mt-32 rounded-xl overflow-hidden group">
             <Image 
-              src="/io (2).png" 
+              src="/scrq.png" 
               alt="Urban Grid Sneaker" 
               fill 
               className="object-cover transition-transform duration-700 group-hover:scale-105"
@@ -197,7 +188,7 @@ export default function ScrollShowcase() {
           {/* Image 3 Container */}
           <div className="parallax-card relative w-full h-[400px] sm:h-[500px] md:h-[700px] rounded-xl overflow-hidden group">
             <Image 
-              src="/gyu.png" 
+              src="/scras.png" 
               alt="Aero Tech Sneaker" 
               fill 
               className="object-cover transition-transform duration-700 group-hover:scale-105"

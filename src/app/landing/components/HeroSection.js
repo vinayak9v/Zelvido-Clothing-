@@ -8,10 +8,10 @@ import { Truck, ShieldCheck, RefreshCcw, ChevronLeft, ChevronRight } from 'lucid
 import Link from 'next/link';
 
 const slides = [
-  { id: 1, image: '/hero1 (2).png' }, 
-  { id: 2, image: '/hero2 (2).png' }, 
-  { id: 3, image: '/hero3 (2).png' }, 
-  { id: 4, image: '/hero4.png' }, 
+  { id: 1, image: '/hero1.jpg' },
+  { id: 2, image: '/hero2.jpg' },
+  { id: 3, image: '/hero3.jpg' },
+  { id: 4, image: '/mainnn.jpg' },
 ];
 
 export default function HeroSection() {
@@ -113,8 +113,10 @@ export default function HeroSection() {
               src={slides[activeSlide].image}
               alt="Viazo Sneakers"
               fill
+              sizes="(max-width: 768px) 100vw, 60vw"
+              quality={75}
               className="object-cover md:object-contain object-center md:object-right transform transition-transform duration-700 ease-out"
-              priority
+              preload={activeSlide === 0}
             />
           </div>
 

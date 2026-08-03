@@ -106,41 +106,45 @@ export default function FeaturedProducts() {
           <>
             {/* Products Grid */}
             <div className={`grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 md:gap-8 transition-opacity duration-300 ${isPaginating ? 'opacity-50' : 'opacity-100'}`}>
-              {products.map((product) => {
+              {products.map((product, index) => {
                 const primaryImage = product.image || '/placeholder.png';
-                const hoverImage = product.image || primaryImage; 
+                const hoverImage = product.image || primaryImage;
+                const isAboveFold = index < 4;
 
                 return (
                   <div key={product.id} className="flex flex-col group">
                     {/* Gray Image Container */}
-                    <div className="bg-[#f7f7f7] relative w-full aspect-[4/5] sm:h-72 mb-4 p-4 flex items-center justify-center overflow-hidden transition-colors duration-300 hover:bg-[#ececec]">
-                      
-                      {/* Category Name Badge */}
-                      {product.categoryName && (
-                        <div className="absolute top-3 left-3 md:top-4 md:left-4 bg-black text-[#ffb84d] text-[9px] md:text-[10px] font-bold px-2 py-1 uppercase tracking-wider z-20 pointer-events-none">
-                          {product.categoryName}
-                        </div>
-                      )}
+                   {/* Gray Image Container */}
+<div className="bg-[#f7f7f7] relative w-full h-64 sm:h-72 md:h-80 mb-4 overflow-hidden transition-colors duration-300 hover:bg-[#ececec]">
 
-                      {/* Product Images */}
-                      <Link href={`/product/${product.id}`} className="relative w-full h-full block flex items-center justify-center">
-                        <Image
-                          src={primaryImage}
-                          alt={product.name}
-                          fill
-                          className="object-contain drop-shadow-md transition-all duration-700 ease-in-out group-hover:opacity-0 group-hover:scale-110 group-hover:-translate-y-2 z-10"
-                          sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
-                          priority={true} // Jaldi load karne ke liye priority set kiya
-                        />
-                        <Image
-                          src={hoverImage}
-                          alt={`${product.name} alternate view`}
-                          fill
-                          className="object-contain drop-shadow-md transition-all duration-700 ease-in-out opacity-0 group-hover:opacity-100 group-hover:scale-110 group-hover:-translate-y-2 absolute inset-0 z-0"
-                          sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
-                        />
-                      </Link>
-                    </div>
+  {/* Category Name Badge */}
+  {product.categoryName && (
+    <div className="absolute top-3 left-3 md:top-4 md:left-4 bg-black text-[#ffb84d] text-[9px] md:text-[10px] font-bold px-2 py-1 uppercase tracking-wider z-20 pointer-events-none">
+      {product.categoryName}
+    </div>
+  )}
+
+  {/* Product Images */}
+  <Link href={`/product/${product.id}`} className="relative w-full h-full block">
+    <Image
+      src={primaryImage}
+      alt={product.name}
+      fill
+      quality={70}
+      className="object-cover transition-all duration-700 ease-in-out group-hover:opacity-0 group-hover:scale-105 z-10"
+      sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
+      preload={isAboveFold}
+    />
+    <Image
+      src={hoverImage}
+      alt={`${product.name} alternate view`}
+      fill
+      quality={70}
+      className="object-cover transition-all duration-700 ease-in-out opacity-0 group-hover:opacity-100 group-hover:scale-105 absolute inset-0 z-0"
+      sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
+    />
+  </Link>
+</div>
 
                     {/* Product Details */}
                     <div className="flex flex-col px-1">
