@@ -29,17 +29,51 @@ export async function GET(
       [categoryId]
     );
 
-    for (const product of products) {
+    const productIds = products.map((p: any) => p.id);
+
+    if (productIds.length > 0) {
       const [images]: any = await db.query(
-        `
-        SELECT id,imageUrl
-        FROM productimage
-        WHERE productId = ?
-        `,
-        [product.id]
+        `SELECT id, productId, imageUrl FROM productimage WHERE productId IN (?)`,
+        [productIds]
+      );
+      const [colors]: any = await db.query(
+        `SELECT id, productId, color FROM productcolor WHERE productId IN (?)`,
+        [productIds]
+      );
+      const [sizes]: any = await db.query(
+        `SELECT id, productId, size FROM productsize WHERE productId IN (?)`,
+        [productIds]
       );
 
-      product.images = images;
+      const imagesByProduct = new Map<number, any[]>();
+      for (const img of images) {
+        if (!imagesByProduct.has(img.productId)) imagesByProduct.set(img.productId, []);
+        imagesByProduct.get(img.productId)!.push(img);
+      }
+
+      const colorsByProduct = new Map<number, any[]>();
+      for (const color of colors) {
+        if (!colorsByProduct.has(color.productId)) colorsByProduct.set(color.productId, []);
+        colorsByProduct.get(color.productId)!.push(color);
+      }
+
+      const sizesByProduct = new Map<number, any[]>();
+      for (const size of sizes) {
+        if (!sizesByProduct.has(size.productId)) sizesByProduct.set(size.productId, []);
+        sizesByProduct.get(size.productId)!.push(size);
+      }
+
+      for (const product of products) {
+        product.images = imagesByProduct.get(product.id) || [];
+        product.colors = colorsByProduct.get(product.id) || [];
+        product.sizes = sizesByProduct.get(product.id) || [];
+      }
+    } else {
+      for (const product of products) {
+        product.images = [];
+        product.colors = [];
+        product.sizes = [];
+      }
     }
 
     return ok(products);

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { ChevronRight, Loader2, Image as ImageIcon } from 'lucide-react';
 
 export default function CollectionsPage() {
@@ -11,17 +12,10 @@ export default function CollectionsPage() {
   useEffect(() => {
     const fetchAllCategories = async () => {
       try {
-        const response = await fetch('/api/admin/categories?page=1'); 
+        const response = await fetch('/api/categories');
         if (response.ok) {
           const result = await response.json();
-          
-          let fetchedArray = [];
-          if (Array.isArray(result)) fetchedArray = result;
-          else if (result?.data?.data) fetchedArray = result.data.data;
-          else if (result?.categories) fetchedArray = result.categories;
-          else if (result?.data) fetchedArray = result.data;
-
-          setCategories(fetchedArray);
+          setCategories(Array.isArray(result?.data) ? result.data : []);
         }
       } catch (error) {
         console.error('Failed to fetch categories:', error);
@@ -68,10 +62,13 @@ export default function CollectionsPage() {
                   {/* Image Wrapper - Reduced height for mobile */}
                   <div className="relative w-full h-24 sm:h-40 md:h-52 mb-4 sm:mb-6 md:mb-8 overflow-hidden flex items-center justify-center">
                     {item.imageUrl ? (
-                      <img
+                      <Image
                         src={item.imageUrl}
                         alt={item.name}
-                        className="object-contain w-full h-full drop-shadow-md md:drop-shadow-xl transition-transform duration-500 group-hover:scale-105"
+                        fill
+                        quality={70}
+                        sizes="(max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
+                        className="object-contain drop-shadow-md md:drop-shadow-xl transition-transform duration-500 group-hover:scale-105"
                       />
                     ) : (
                       <ImageIcon className="text-gray-300 w-10 h-10 md:w-12 md:h-12" />

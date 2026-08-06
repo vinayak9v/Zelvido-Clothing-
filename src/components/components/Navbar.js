@@ -34,16 +34,10 @@ export default function Navbar() {
 
     const fetchCategories = async () => {
       try {
-        const response = await fetch('/api/admin/categories?page=1&limit=6'); 
+        const response = await fetch('/api/categories');
         if (response.ok) {
           const result = await response.json();
-          let fetchedArray = [];
-          if (Array.isArray(result)) fetchedArray = result;
-          else if (result?.data?.data) fetchedArray = result.data.data;
-          else if (result?.categories) fetchedArray = result.categories;
-          else if (result?.data) fetchedArray = result.data;
-
-          setCategories(fetchedArray);
+          setCategories(Array.isArray(result?.data) ? result.data : []);
         }
       } catch (error) {
         console.error('Failed to fetch categories:', error);
@@ -135,12 +129,15 @@ export default function Navbar() {
                         key={catId} 
                         className="group/item flex flex-col items-center w-24 sm:w-28"
                       >
-                        <div className="w-full aspect-square bg-zinc-900 rounded-lg mb-3 flex items-center justify-center p-3 overflow-hidden transition-colors duration-300 group-hover/item:bg-zinc-800 border border-zinc-800">
+                        <div className="relative w-full aspect-square bg-zinc-900 rounded-lg mb-3 flex items-center justify-center overflow-hidden transition-colors duration-300 group-hover/item:bg-zinc-800 border border-zinc-800">
                           {cat.imageUrl ? (
-                            <img 
-                              src={cat.imageUrl} 
-                              alt={cat.name} 
-                              className="w-full h-full object-contain transition-transform duration-500 group-hover/item:scale-110"
+                            <Image
+                              src={cat.imageUrl}
+                              alt={cat.name}
+                              fill
+                              quality={70}
+                              sizes="112px"
+                              className="object-contain p-3 transition-transform duration-500 group-hover/item:scale-110"
                             />
                           ) : (
                             <ImageIcon size={24} className="text-zinc-700" />
@@ -241,9 +238,15 @@ export default function Navbar() {
                           onClick={() => setIsSearchOpen(false)}
                           className="flex items-center gap-4 bg-zinc-900 p-3 rounded-lg hover:bg-zinc-800 transition-colors border border-zinc-800/50 hover:border-zinc-700 group"
                         >
-                          <div className="w-16 h-16 bg-[#f4f4f4] rounded shrink-0 overflow-hidden flex items-center justify-center p-1">
-                            {/* Standard img tag taaki Cloudinary error na aaye */}
-                            <img src={primaryImg} alt={item.name} className="w-full h-full object-contain mix-blend-multiply group-hover:scale-110 transition-transform" />
+                          <div className="relative w-16 h-16 bg-[#f4f4f4] rounded shrink-0 overflow-hidden flex items-center justify-center">
+                            <Image
+                              src={primaryImg}
+                              alt={item.name}
+                              fill
+                              quality={70}
+                              sizes="64px"
+                              className="object-contain p-1 mix-blend-multiply group-hover:scale-110 transition-transform"
+                            />
                           </div>
                           <div>
                             <h4 className="text-xs font-bold uppercase tracking-wider text-white line-clamp-1 mb-1">{item.name}</h4>

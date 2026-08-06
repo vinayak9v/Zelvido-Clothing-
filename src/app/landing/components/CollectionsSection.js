@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { ChevronRight, Loader2, Image as ImageIcon } from 'lucide-react';
 
 export default function CollectionsSection() {
@@ -14,17 +15,11 @@ export default function CollectionsSection() {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const response = await fetch('/api/admin/categories?page=1&limit=4'); 
+        const response = await fetch('/api/categories');
         if (response.ok) {
           const result = await response.json();
-          
-          let fetchedArray = [];
-          if (Array.isArray(result)) fetchedArray = result;
-          else if (result?.data?.data) fetchedArray = result.data.data;
-          else if (result?.categories) fetchedArray = result.categories;
-          else if (result?.data) fetchedArray = result.data;
-
-          setCategories(fetchedArray);
+          const fetchedArray = Array.isArray(result?.data) ? result.data : [];
+          setCategories(fetchedArray.slice(0, 4));
         }
       } catch (error) {
         console.error('Failed to fetch categories:', error);
@@ -107,10 +102,13 @@ export default function CollectionsSection() {
                     {/* Image Wrapper - Height choti kar di mobile ke liye (h-24) */}
                     <div className="relative w-full h-24 sm:h-32 md:h-48 mb-4 md:mb-6 overflow-hidden flex items-center justify-center">
                       {item.imageUrl ? (
-                        <img
+                        <Image
                           src={item.imageUrl}
                           alt={item.name}
-                          className="object-contain w-full h-full drop-shadow-md md:drop-shadow-xl transition-transform duration-500 group-hover:scale-105"
+                          fill
+                          quality={70}
+                          sizes="(max-width: 768px) 46vw, (max-width: 1024px) 30vw, 22vw"
+                          className="object-contain drop-shadow-md md:drop-shadow-xl transition-transform duration-500 group-hover:scale-105"
                         />
                       ) : (
                         <ImageIcon size={32} className="text-gray-300 md:w-12 md:h-12" />

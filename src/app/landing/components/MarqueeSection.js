@@ -1,22 +1,23 @@
 "use client";
 import React, { useEffect, useRef } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 
 const MarqueeSection = () => {
   // Container ref for GSAP context
-  const sectionRef = useRef(null); 
+  const sectionRef = useRef(null);
   const textRef = useRef(null);
   const row1Ref = useRef(null);
   const row2Ref = useRef(null);
 
   const imagesRow1 = [
-    "at/v1.png", "at/v2.png", "at/v3.png", "at/v4.png",
-    "at/v5.png", "at/v6.png", "at/v7.png", "at/v8.png",
+    "/at/v1.png", "/at/v2.png", "/at/v3.png", "/at/v4.png",
+    "/at/v5.png", "/at/v6.png", "/at/v7.png", "/at/v8.png",
   ];
 
   const imagesRow2 = [
-    "at/v9.png", "at/v10.png", "at/v11.png", "at/v12.png",
-    "at/v13.png", "at/v14.png", "at/v15.png", "at/v16.png","at/v17.png",
+    "/at/v9.png", "/at/v10.png", "/at/v11.png", "/at/v12.png",
+    "/at/v13.png", "/at/v14.png", "/at/v15.png", "/at/v16.png","/at/v17.png",
   ];
 
   useEffect(() => {
@@ -95,13 +96,15 @@ const MarqueeSection = () => {
             key={index} 
             // Width Responsive: Mobile -> 180px, Tablet -> 250px, Laptop -> 350px, Desktop -> 400px
             // Margin (Gap): Mobile -> mx-2, Desktop -> mx-4
-            className="gallery-img w-[180px] sm:w-[250px] md:w-[350px] lg:w-[400px] mx-2 md:mx-4 shrink-0"
+            className="gallery-img relative w-[180px] sm:w-[250px] md:w-[350px] lg:w-[400px] h-[150px] sm:h-[200px] md:h-[250px] mx-2 md:mx-4 shrink-0"
           >
-            <img
+            <Image
               src={src}
               alt={`Gallery 1 - ${index}`}
-              // Height Responsive: Mobile -> 150px, Tablet -> 200px, Desktop -> 250px
-              className="w-full h-[150px] sm:h-[200px] md:h-[250px] object-cover rounded-lg md:rounded-xl border border-gray-800 grayscale hover:grayscale-0 transition-all duration-500"
+              fill
+              quality={65}
+              sizes="(max-width: 640px) 180px, (max-width: 768px) 250px, (max-width: 1024px) 350px, 400px"
+              className="object-cover rounded-lg md:rounded-xl border border-gray-800 grayscale hover:grayscale-0 transition-all duration-500"
             />
           </div>
         ))}
@@ -110,14 +113,17 @@ const MarqueeSection = () => {
       {/* Row 2 - Moving Right */}
       <div className="flex w-max" ref={row2Ref}>
         {[...imagesRow2, ...imagesRow2].map((src, index) => (
-          <div 
-            key={index} 
-            className="gallery-img w-[180px] sm:w-[250px] md:w-[350px] lg:w-[400px] mx-2 md:mx-4 shrink-0"
+          <div
+            key={index}
+            className="gallery-img relative w-[180px] sm:w-[250px] md:w-[350px] lg:w-[400px] h-[150px] sm:h-[200px] md:h-[250px] mx-2 md:mx-4 shrink-0"
           >
-            <img
+            <Image
               src={src}
               alt={`Gallery 2 - ${index}`}
-              className="w-full h-[150px] sm:h-[200px] md:h-[250px] object-cover rounded-lg md:rounded-xl border border-gray-800 grayscale hover:grayscale-0 transition-all duration-500"
+              fill
+              quality={65}
+              sizes="(max-width: 640px) 180px, (max-width: 768px) 250px, (max-width: 1024px) 350px, 400px"
+              className="object-cover rounded-lg md:rounded-xl border border-gray-800 grayscale hover:grayscale-0 transition-all duration-500"
             />
           </div>
         ))}

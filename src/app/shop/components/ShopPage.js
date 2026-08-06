@@ -2,9 +2,19 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useSelector, useDispatch } from 'react-redux'; 
-import { addToCart } from '../../../../redux/cartSlice'; 
+import Image from 'next/image';
+import { useSelector, useDispatch } from 'react-redux';
+import { addToCart } from '../../../../redux/cartSlice';
 import { ShoppingCart, ChevronDown, Layers, CloudRain, ShieldCheck, Truck, Loader2, Check } from 'lucide-react';
+
+const SORT_OPTIONS = [
+  { value: 'newest', label: 'SORT BY: NEWEST' },
+  { value: 'price_asc', label: 'PRICE: LOW TO HIGH' },
+  { value: 'price_desc', label: 'PRICE: HIGH TO LOW' },
+  { value: 'bestsellers', label: 'BEST SELLERS' },
+];
+
+const PAGE_SIZE = 10;
 
 export default function ShopPage() {
   // --- API STATE ---
@@ -16,6 +26,9 @@ export default function ShopPage() {
   const [totalPages, setTotalPages] = useState(1);
   const [isPaginating, setIsPaginating] = useState(false);
 
+  // --- SORT STATE ---
+  const [sortBy, setSortBy] = useState('newest');
+
   const dispatch = useDispatch();
   const cartItems = useSelector((state) => state.cart.items) || [];
 
@@ -26,30 +39,14 @@ export default function ShopPage() {
       else setIsPaginating(true);
 
       try {
-        const prodRes = await fetch(`/api/admin/products?page=${page}&limit=10`);
+        const prodRes = await fetch(`/api/products?page=${page}&limit=${PAGE_SIZE}&sort=${sortBy}`);
         const prodResult = await prodRes.json();
-        
-        let fetchedProd = [];
-        let totalCount = 50; // Fallback add kar diya taki buttons hamesha dikhein (50/10 = 5 pages)
 
-        // API Result check logic
-        if (Array.isArray(prodResult)) {
-          fetchedProd = prodResult;
-        } else if (prodResult?.data?.data) {
-          fetchedProd = prodResult.data.data;
-          totalCount = prodResult.data.total || prodResult.total || 50;
-        } else if (prodResult?.products) {
-          fetchedProd = prodResult.products;
-          totalCount = prodResult.total || 50;
-        } else if (prodResult?.data) {
-          fetchedProd = prodResult.data;
-          totalCount = prodResult.total || 50;
-        }
+        const fetchedProd = prodResult?.data?.data || [];
+        const totalCount = prodResult?.data?.meta?.total ?? 0;
 
         setProducts(fetchedProd);
-        
-        // Total pages calculate:
-        setTotalPages(Math.ceil(totalCount / 10));
+        setTotalPages(Math.max(1, Math.ceil(totalCount / PAGE_SIZE)));
 
       } catch (error) {
         console.error('Error fetching products:', error);
@@ -60,7 +57,12 @@ export default function ShopPage() {
     };
 
     fetchProducts();
-  }, [page]); 
+  }, [page, sortBy]);
+
+  const handleSortChange = (e) => {
+    setSortBy(e.target.value);
+    setPage(1);
+  };
 
   const handleAddToCart = (e, product, primaryImg) => {
     e.preventDefault(); 
@@ -119,11 +121,15 @@ export default function ShopPage() {
               {isLoading ? 'Loading products...' : `Showing results (Page ${page})`}
             </p>
             <div className="relative w-full sm:w-auto">
-              <select className="w-full sm:w-auto appearance-none border border-gray-300 text-[10px] sm:text-xs font-bold uppercase tracking-widest py-3 pl-4 pr-10 bg-white cursor-pointer hover:border-black transition-colors outline-none rounded-none">
-                <option>SORT BY: NEWEST</option>
-                <option>PRICE: LOW TO HIGH</option>
-                <option>PRICE: HIGH TO LOW</option>
-                <option>BEST SELLERS</option>
+              <select
+                value={sortBy}
+                onChange={handleSortChange}
+                disabled={isPaginating || isLoading}
+                className="w-full sm:w-auto appearance-none border border-gray-300 text-[10px] sm:text-xs font-bold uppercase tracking-widest py-3 pl-4 pr-10 bg-white cursor-pointer hover:border-black transition-colors outline-none rounded-none disabled:opacity-50"
+              >
+                {SORT_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
               </select>
               <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500" />
             </div>
@@ -140,22 +146,38 @@ export default function ShopPage() {
           ) : (
             <>
               <div className={`grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-6 gap-y-8 sm:gap-y-10 transition-opacity duration-300 ${isPaginating ? 'opacity-50' : 'opacity-100'}`}>
-                {products.map((product) => {
+                {products.map((product, index) => {
                   const pId = product.id || product._id;
-                  
-                  const primaryImg = product.image || 
-                                     (typeof product.images?.[0] === 'string' ? product.images[0] : product.images?.[0]?.imageUrl) || 
+
+                  const primaryImg = product.image ||
+                                     (typeof product.images?.[0] === 'string' ? product.images[0] : product.images?.[0]?.imageUrl) ||
                                      'https://placehold.co/600x600/eeeeee/31343c?text=No+Image';
 
                   const secondaryImg = (typeof product.images?.[1] === 'string' ? product.images[1] : product.images?.[1]?.imageUrl) || primaryImg;
                   const isInCart = cartItems.some((item) => item.id === pId);
                   const categoryName = product.categoryName || product.category?.name;
+                  const isAboveFold = index < 10;
 
                   return (
                     <div key={pId} className="group flex flex-col h-full">
                       <Link href={`/product/${pId}`} className="relative w-full aspect-square bg-[#f6f6f6] mb-3 sm:mb-4 overflow-hidden flex items-center justify-center p-2 sm:p-4 block">
-                        <img src={primaryImg} alt={product.name} className="absolute inset-0 w-full h-full object-contain p-1 sm:p-2 mix-blend-multiply transition-all duration-700 ease-in-out group-hover:opacity-0 group-hover:scale-110 z-10" />
-                        <img src={secondaryImg} alt={`${product.name} Alternate`} loading="lazy" className="absolute inset-0 w-full h-full object-contain p-1 sm:p-2 mix-blend-multiply transition-all duration-700 ease-in-out opacity-0 group-hover:opacity-100 group-hover:scale-110 z-0" />
+                        <Image
+                          src={primaryImg}
+                          alt={product.name}
+                          fill
+                          quality={70}
+                          priority={isAboveFold}
+                          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 25vw, 20vw"
+                          className="object-contain p-1 sm:p-2 mix-blend-multiply transition-all duration-700 ease-in-out group-hover:opacity-0 group-hover:scale-110 z-10"
+                        />
+                        <Image
+                          src={secondaryImg}
+                          alt={`${product.name} Alternate`}
+                          fill
+                          quality={70}
+                          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 25vw, 20vw"
+                          className="object-contain p-1 sm:p-2 mix-blend-multiply transition-all duration-700 ease-in-out opacity-0 group-hover:opacity-100 group-hover:scale-110 z-0"
+                        />
                         {categoryName && (
                           <span className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-black text-white text-[8px] sm:text-[9px] font-bold px-1.5 py-0.5 sm:px-2 sm:py-1 uppercase tracking-wider z-20">
                             {categoryName}

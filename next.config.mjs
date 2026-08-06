@@ -10,6 +10,10 @@ const nextConfig = {
         protocol: "https",
         hostname: "viazo.in",
       },
+      {
+        protocol: "https",
+        hostname: "placehold.co",
+      },
     ],
   },
 };

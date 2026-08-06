@@ -15,6 +15,7 @@ export async function GET(req: NextRequest) {
     const search = searchParams.get("search");
     const minPrice = searchParams.get("minPrice");
     const maxPrice = searchParams.get("maxPrice");
+    const sort = searchParams.get("sort");
 
     let whereClause = "WHERE 1=1";
     const params: any[] = [];
@@ -51,6 +52,21 @@ export async function GET(req: NextRequest) {
       params.push(Number(maxPrice));
     }
 
+    let orderByClause = "ORDER BY p.createdAt DESC";
+    if (sort === "price_asc") {
+      orderByClause = "ORDER BY COALESCE(p.discountPrice, p.price) ASC";
+    } else if (sort === "price_desc") {
+      orderByClause = "ORDER BY COALESCE(p.discountPrice, p.price) DESC";
+    } else if (sort === "bestsellers") {
+      orderByClause = `
+        ORDER BY (
+          SELECT COALESCE(SUM(oi.quantity), 0)
+          FROM orderitem oi
+          WHERE oi.productId = p.id
+        ) DESC, p.createdAt DESC
+      `;
+    }
+
     const [products]: any = await db.query(
       `
       SELECT
@@ -65,49 +81,57 @@ export async function GET(req: NextRequest) {
 
       ${whereClause}
 
-      ORDER BY p.createdAt DESC
+      ${orderByClause}
       LIMIT ? OFFSET ?
       `,
       [...params, limit, skip]
     );
 
-    // Load images/colors/sizes
-    for (const product of products) {
+    // Batch-load images/colors/sizes for the whole page in 3 queries instead of N+1
+    const productIds = products.map((p: any) => p.id);
+
+    if (productIds.length > 0) {
       const [images]: any = await db.query(
-        `
-        SELECT id, imageUrl
-        FROM productimage
-        WHERE productId = ?
-        `,
-        [product.id]
+        `SELECT id, productId, imageUrl FROM productimage WHERE productId IN (?)`,
+        [productIds]
       );
-
       const [colors]: any = await db.query(
-        `
-        SELECT id, color
-        FROM productcolor
-        WHERE productId = ?
-        `,
-        [product.id]
+        `SELECT id, productId, color FROM productcolor WHERE productId IN (?)`,
+        [productIds]
       );
-
       const [sizes]: any = await db.query(
-        `
-        SELECT id, size
-        FROM productsize
-        WHERE productId = ?
-        `,
-        [product.id]
+        `SELECT id, productId, size FROM productsize WHERE productId IN (?)`,
+        [productIds]
       );
 
-      product.productimage = images;
-      product.productcolor = colors;
-      product.productsize = sizes;
+      const imagesByProduct = new Map<number, any[]>();
+      for (const img of images) {
+        if (!imagesByProduct.has(img.productId)) imagesByProduct.set(img.productId, []);
+        imagesByProduct.get(img.productId)!.push(img);
+      }
 
-      product.category = {
-        id: product.categoryId,
-        name: product.categoryName,
-      };
+      const colorsByProduct = new Map<number, any[]>();
+      for (const color of colors) {
+        if (!colorsByProduct.has(color.productId)) colorsByProduct.set(color.productId, []);
+        colorsByProduct.get(color.productId)!.push(color);
+      }
+
+      const sizesByProduct = new Map<number, any[]>();
+      for (const size of sizes) {
+        if (!sizesByProduct.has(size.productId)) sizesByProduct.set(size.productId, []);
+        sizesByProduct.get(size.productId)!.push(size);
+      }
+
+      for (const product of products) {
+        product.images = imagesByProduct.get(product.id) || [];
+        product.colors = colorsByProduct.get(product.id) || [];
+        product.sizes = sizesByProduct.get(product.id) || [];
+
+        product.category = {
+          id: product.categoryId,
+          name: product.categoryName,
+        };
+      }
     }
 
     const [countRows]: any = await db.query(

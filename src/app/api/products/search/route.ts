@@ -33,20 +33,29 @@ export async function GET(req: NextRequest) {
       ]
     );
 
-    for (const product of products) {
+    const productIds = products.map((p: any) => p.id);
+
+    if (productIds.length > 0) {
       const [images]: any = await db.query(
         `
-        SELECT id, imageUrl
+        SELECT id, productId, imageUrl
         FROM productimage
-        WHERE productId = ?
-        LIMIT 1
+        WHERE productId IN (?)
+        ORDER BY id ASC
         `,
-        [product.id]
+        [productIds]
       );
 
-      product.image = images.length
-        ? images[0].imageUrl
-        : null;
+      const imageByProduct = new Map<number, string>();
+      for (const img of images) {
+        if (!imageByProduct.has(img.productId)) {
+          imageByProduct.set(img.productId, img.imageUrl);
+        }
+      }
+
+      for (const product of products) {
+        product.image = imageByProduct.get(product.id) || null;
+      }
     }
 
     return ok(products);

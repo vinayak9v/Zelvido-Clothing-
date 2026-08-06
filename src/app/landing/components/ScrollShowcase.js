@@ -186,16 +186,17 @@ export default function ScrollShowcase() {
           </div>
 
           {/* Image 3 Container */}
-          <div className="parallax-card relative w-full h-[400px] sm:h-[500px] md:h-[700px] rounded-xl overflow-hidden group">
-            <Image 
-              src="/scras.png" 
-              alt="Aero Tech Sneaker" 
-              fill 
-              className="object-cover transition-transform duration-700 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
-            <h4 className="absolute bottom-6 right-6 text-2xl md:text-3xl font-black uppercase z-10 drop-shadow-lg text-white">Aero Tech</h4>
-          </div>
+       <div className="parallax-card relative w-full h-[400px] sm:h-[500px] md:h-[700px] rounded-xl overflow-hidden group bg-black">
+  <Image 
+    src="/scras.png" 
+    alt="Aero Tech Sneaker" 
+    fill 
+    unoptimized
+    className="object-contain transition-transform duration-700 group-hover:scale-105"
+  />
+  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+  <h4 className="absolute bottom-6 right-6 text-2xl md:text-3xl font-black uppercase z-10 drop-shadow-lg text-white">Aero Tech</h4>
+</div>
 
         </div>
       </section>

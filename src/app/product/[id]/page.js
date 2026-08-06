@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useParams, useRouter, useSearchParams } from 'next/navigation'; // Added useSearchParams
 import { useDispatch, useSelector } from 'react-redux'; 
 import { addToCart } from '../../../../redux/cartSlice'; 
@@ -353,20 +354,20 @@ export default function ProductPage() {
               {/* Thumbnails */}
               <div className="flex md:flex-col gap-2.5 md:gap-3 overflow-x-auto md:overflow-visible no-scrollbar shrink-0 w-full md:w-auto pb-2 md:pb-0 snap-x">
                 {productData.images?.map((imgUrl, idx) => (
-                  <button 
-                    key={idx} 
+                  <button
+                    key={idx}
                     onClick={() => setActiveImage(idx)}
                     className={`relative shrink-0 w-16 h-16 sm:w-20 sm:h-20 bg-[#f6f6f6] border-2 transition-all snap-start ${
                       activeImage === idx ? 'border-black' : 'border-transparent hover:border-gray-300'
-                    } rounded-lg overflow-hidden flex items-center justify-center p-1`}
+                    } rounded-lg overflow-hidden flex items-center justify-center`}
                   >
-                    <img src={imgUrl} alt={`Thumbnail ${idx}`} className="w-full h-full object-cover rounded" />
+                    <Image src={imgUrl} alt={`Thumbnail ${idx}`} fill quality={60} sizes="80px" className="object-cover rounded p-1" />
                   </button>
                 ))}
               </div>
 
               {/* Main Image */}
-              <div className="relative w-full aspect-square md:aspect-auto md:h-[600px] bg-[#f8f8f8] rounded-xl flex items-center justify-center p-4 sm:p-8">
+              <div className="relative w-full aspect-square md:aspect-auto md:h-[600px] bg-[#f8f8f8] rounded-xl flex items-center justify-center">
                 <div className="absolute top-4 left-4 sm:top-6 sm:left-6 bg-black text-white text-[9px] sm:text-[10px] font-bold px-2.5 sm:px-3 py-1 sm:py-1.5 uppercase tracking-wider rounded-full z-10">
                   NEW
                 </div>
@@ -375,10 +376,14 @@ export default function ProductPage() {
                 </button>
                 
                 {productData.images?.length > 0 && (
-                  <img 
-                    src={productData.images[activeImage]} 
-                    alt={productData.name} 
-                    className="w-full h-full object-contain rounded-lg mix-blend-multiply"
+                  <Image
+                    src={productData.images[activeImage]}
+                    alt={productData.name}
+                    fill
+                    priority
+                    quality={80}
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    className="object-contain rounded-lg mix-blend-multiply p-4 sm:p-8"
                   />
                 )}
               </div>

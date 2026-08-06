@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useParams } from 'next/navigation';
 import { useSelector, useDispatch } from 'react-redux'; 
 import { addToCart } from '../../../../redux/cartSlice'; 
@@ -114,11 +115,12 @@ export default function CategoryPage() {
           ) : (
             // Full width layout: 2 items on mobile, scaling up to 5 on large desktops
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-6 gap-y-8 sm:gap-y-10">
-              {products.map((product) => {
+              {products.map((product, index) => {
                 const pId = product.id || product._id;
-                
+
                 const primaryImg = product.images?.[0]?.imageUrl || 'https://placehold.co/600x600/eeeeee/31343c?text=No+Image';
                 const secondaryImg = product.images?.[1]?.imageUrl || primaryImg;
+                const isAboveFold = index < 10;
 
                 const isInCart = cartItems.some((item) => item.id === pId);
                 const categoryName = product.categoryName || product.category?.name;
@@ -131,15 +133,22 @@ export default function CategoryPage() {
                       href={`/product/${pId}`}
                       className="relative w-full aspect-square bg-[#f6f6f6] mb-3 sm:mb-4 overflow-hidden flex items-center justify-center p-2 sm:p-4 block"
                     >
-                      <img 
-                        src={primaryImg} 
-                        alt={product.name} 
-                        className="absolute inset-0 w-full h-full object-contain p-1 sm:p-2 mix-blend-multiply transition-all duration-700 ease-in-out group-hover:opacity-0 group-hover:scale-110 z-10"
+                      <Image
+                        src={primaryImg}
+                        alt={product.name}
+                        fill
+                        quality={70}
+                        priority={isAboveFold}
+                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 25vw, 20vw"
+                        className="object-contain p-1 sm:p-2 mix-blend-multiply transition-all duration-700 ease-in-out group-hover:opacity-0 group-hover:scale-110 z-10"
                       />
-                      <img 
-                        src={secondaryImg} 
-                        alt={`${product.name} Alternate`} 
-                        className="absolute inset-0 w-full h-full object-contain p-1 sm:p-2 mix-blend-multiply transition-all duration-700 ease-in-out opacity-0 group-hover:opacity-100 group-hover:scale-110 z-0"
+                      <Image
+                        src={secondaryImg}
+                        alt={`${product.name} Alternate`}
+                        fill
+                        quality={70}
+                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 25vw, 20vw"
+                        className="object-contain p-1 sm:p-2 mix-blend-multiply transition-all duration-700 ease-in-out opacity-0 group-hover:opacity-100 group-hover:scale-110 z-0"
                       />
                       {categoryName && (
                         <span className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-black text-white text-[8px] sm:text-[9px] font-bold px-1.5 py-0.5 sm:px-2 sm:py-1 uppercase tracking-wider z-20">

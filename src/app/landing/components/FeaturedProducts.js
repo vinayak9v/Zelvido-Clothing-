@@ -27,17 +27,14 @@ export default function FeaturedProducts() {
       else setIsPaginating(true);
 
       try {
-        const response = await fetch(`/api/admin/products?page=${page}&limit=8`);
+        const response = await fetch(`/api/products?page=${page}&limit=8&sort=newest`);
         const result = await response.json();
 
         if (result.success && result.data && result.data.data) {
           setProducts(result.data.data);
-          
-          // Apne API response ke hisaab se totalPages set karein
-          // Agar aapki API total count bhejti hai: Math.ceil(result.data.total / 8)
-          // Niche ek example fallback lagaya hai:
-          const totalItems = result.data.total || 8; 
-          setTotalPages(Math.ceil(totalItems / 8));
+
+          const totalItems = result.data.meta?.total ?? 0;
+          setTotalPages(Math.max(1, Math.ceil(totalItems / 8)));
         }
       } catch (error) {
         console.error('Error fetching featured products:', error);
@@ -107,8 +104,10 @@ export default function FeaturedProducts() {
             {/* Products Grid */}
             <div className={`grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 md:gap-8 transition-opacity duration-300 ${isPaginating ? 'opacity-50' : 'opacity-100'}`}>
               {products.map((product, index) => {
-                const primaryImage = product.image || '/placeholder.png';
-                const hoverImage = product.image || primaryImage;
+                const img0 = product.images?.[0];
+                const img1 = product.images?.[1];
+                const primaryImage = (typeof img0 === 'string' ? img0 : img0?.imageUrl) || product.image || '/placeholder.png';
+                const hoverImage = (typeof img1 === 'string' ? img1 : img1?.imageUrl) || primaryImage;
                 const isAboveFold = index < 4;
 
                 return (
@@ -133,7 +132,7 @@ export default function FeaturedProducts() {
       quality={70}
       className="object-cover transition-all duration-700 ease-in-out group-hover:opacity-0 group-hover:scale-105 z-10"
       sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
-      preload={isAboveFold}
+      priority={isAboveFold}
     />
     <Image
       src={hoverImage}
