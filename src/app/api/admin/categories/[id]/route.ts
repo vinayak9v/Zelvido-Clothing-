@@ -99,7 +99,7 @@ export async function DELETE(
     }
 
     const [products]: any = await db.query(
-      "SELECT COUNT(*) as count FROM product WHERE categoryId = ?",
+      "SELECT COUNT(DISTINCT productId) as count FROM productcategory WHERE categoryId = ?",
       [id]
     );
 

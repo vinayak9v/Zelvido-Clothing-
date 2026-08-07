@@ -138,7 +138,7 @@ export default function CollectionsSection() {
             {/* View All Collections Button */}
             <div className="mt-8 md:mt-14 text-center">
               <Link 
-                href="/shop" 
+                href="/collections" 
                 className="inline-block bg-black text-white text-[10px] md:text-[11px] font-bold uppercase tracking-widest py-3 px-6 md:py-4 md:px-8 hover:bg-gray-800 transition-colors"
               >
                 VIEW ALL COLLECTIONS

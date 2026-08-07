@@ -51,9 +51,17 @@ export async function GET(
       [id]
     );
 
+    const [productCategories]: any = await db.query(
+      "SELECT categoryId FROM productcategory WHERE productId = ?",
+      [id]
+    );
+
     product.images = images.map((x: any) => x.imageUrl);
     product.colors = colors.map((x: any) => x.color);
     product.sizes = sizes.map((x: any) => x.size);
+    product.categoryIds = productCategories.length > 0
+      ? productCategories.map((x: any) => x.categoryId)
+      : [product.categoryId];
 
     return ok(product);
   } catch (error: any) {
@@ -139,16 +147,26 @@ export async function PUT(
     const fullDescription = formData.get("fullDescription")?.toString();
     const price = formData.get("price")?.toString();
     const discountPrice = formData.get("discountPrice")?.toString();
-    const categoryId = formData.get("categoryId")?.toString();
+    const legacyCategoryId = formData.get("categoryId")?.toString();
 
     // Colors, Sizes aur Existing Images (URLs)
     const colorsField = formData.get("colors")?.toString();
     const sizesField = formData.get("sizes")?.toString();
     const existingImagesField = formData.get("existingImages")?.toString();
-    
+    const categoryIdsField = formData.get("categoryIds")?.toString();
+
     const colors = colorsField ? JSON.parse(colorsField) : null;
     const sizes = sizesField ? JSON.parse(sizesField) : null;
     const existingImages: string[] = existingImagesField ? JSON.parse(existingImagesField) : [];
+
+    // categoryIds (multi-select) prefer karein, warna purane single categoryId field par fallback karein
+    const categoryIds: number[] | null = categoryIdsField
+      ? JSON.parse(categoryIdsField).map((cid: any) => Number(cid))
+      : (legacyCategoryId ? [Number(legacyCategoryId)] : null);
+
+    if (categoryIds !== null && categoryIds.length === 0) {
+      return fail("At least one category is required");
+    }
 
     // Check product existence
     const [products]: any = await db.query(
@@ -196,10 +214,21 @@ export async function PUT(
         fullDescription !== undefined ? fullDescription : product.fullDescription,
         price ? Number(price) : product.price,
         discountPrice !== undefined ? (discountPrice ? Number(discountPrice) : null) : product.discountPrice,
-        categoryId ? Number(categoryId) : product.categoryId,
+        categoryIds ? categoryIds[0] : product.categoryId,
         id,
       ]
     );
+
+    // Multi-category mapping replace (agar bheje gaye hain)
+    if (categoryIds !== null) {
+      await db.query("DELETE FROM productcategory WHERE productId = ?", [id]);
+      for (const catId of categoryIds) {
+        await db.query(
+          "INSERT INTO productcategory (productId, categoryId) VALUES (?, ?)",
+          [id, catId]
+        );
+      }
+    }
 
     // --- SMART IMAGE HANDLING ---
     // 1. Database se sabhi current images fetch karein

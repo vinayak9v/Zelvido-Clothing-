@@ -19,20 +19,26 @@ export async function POST(req: NextRequest) {
     const fullDescription = formData.get("fullDescription")?.toString();
     const price = formData.get("price")?.toString();
     const discountPrice = formData.get("discountPrice")?.toString();
-    const categoryId = formData.get("categoryId")?.toString();
 
     // Arrays/JSON fields agar frontend se JSON string ya multiple values aa rahe hain
     const colorsField = formData.get("colors")?.toString();
     const sizesField = formData.get("sizes")?.toString();
-    
+    const categoryIdsField = formData.get("categoryIds")?.toString();
+    const legacyCategoryId = formData.get("categoryId")?.toString();
+
     const colors = colorsField ? JSON.parse(colorsField) : [];
     const sizes = sizesField ? JSON.parse(sizesField) : [];
+
+    // categoryIds (multi-select) prefer karein, warna purane single categoryId field par fallback karein
+    const categoryIds: number[] = categoryIdsField
+      ? JSON.parse(categoryIdsField).map((id: any) => Number(id))
+      : (legacyCategoryId ? [Number(legacyCategoryId)] : []);
 
     // Validation
     if (!name?.trim()) return fail("Product name is required");
     if (!sku?.trim()) return fail("SKU is required");
     if (!price || isNaN(Number(price))) return fail("Valid price is required");
-    if (!categoryId) return fail("Category is required");
+    if (categoryIds.length === 0) return fail("At least one category is required");
 
     // Check SKU
     const [skuRows]: any = await db.query(
@@ -44,17 +50,19 @@ export async function POST(req: NextRequest) {
       return fail("SKU already exists");
     }
 
-    // Check category
+    // Check all selected categories exist
     const [categoryRows]: any = await db.query(
-      "SELECT id FROM category WHERE id = ?",
-      [Number(categoryId)]
+      "SELECT id FROM category WHERE id IN (?)",
+      [categoryIds]
     );
 
-    if (categoryRows.length === 0) {
-      return fail("Category not found");
+    if (categoryRows.length !== categoryIds.length) {
+      return fail("One or more selected categories were not found");
     }
 
-    // Create product
+    // Create product (primary category = first selected one, for backward-compat columns)
+    const primaryCategoryId = categoryIds[0];
+
     const [result]: any = await db.query(
       `
       INSERT INTO product (
@@ -77,11 +85,22 @@ export async function POST(req: NextRequest) {
         fullDescription || null,
         Number(price),
         discountPrice ? Number(discountPrice) : null,
-        Number(categoryId),
+        primaryCategoryId,
       ]
     );
 
     const productId = result.insertId;
+
+    // Multi-category mapping
+    for (const catId of categoryIds) {
+      await db.query(
+        `
+        INSERT INTO productcategory (productId, categoryId)
+        VALUES (?, ?)
+        `,
+        [productId, catId]
+      );
+    }
 
     // Handle Image Uploads (Multiple files support)
     const imageFiles = formData.getAll("images") as File[];
@@ -164,7 +183,7 @@ export async function GET(req: NextRequest) {
     const params: any[] = [];
 
     if (categoryId) {
-      whereClause += " AND p.categoryId = ?";
+      whereClause += " AND EXISTS (SELECT 1 FROM productcategory pc WHERE pc.productId = p.id AND pc.categoryId = ?)";
       params.push(Number(categoryId));
     }
 

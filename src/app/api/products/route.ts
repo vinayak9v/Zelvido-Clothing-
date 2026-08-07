@@ -20,9 +20,9 @@ export async function GET(req: NextRequest) {
     let whereClause = "WHERE 1=1";
     const params: any[] = [];
 
-    // Category filter
+    // Category filter (product ka primary category ya kisi bhi assigned category se match)
     if (categoryId) {
-      whereClause += " AND p.categoryId = ?";
+      whereClause += " AND EXISTS (SELECT 1 FROM productcategory pc WHERE pc.productId = p.id AND pc.categoryId = ?)";
       params.push(Number(categoryId));
     }
 

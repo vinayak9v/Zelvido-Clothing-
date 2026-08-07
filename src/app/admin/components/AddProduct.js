@@ -22,10 +22,10 @@ export default function ProductManagement() {
     fullDescription: '',
     price: '',
     discountPrice: '',
-    categoryId: '', 
   });
 
   const [categories, setCategories] = useState([]);
+  const [categoryIds, setCategoryIds] = useState([]); // Multiple categories select karne ke liye
   const [localImages, setLocalImages] = useState([]); // Array of { file, preview, isExisting, url }
   const [colors, setColors] = useState([]);
   const [sizes, setSizes] = useState([]);
@@ -97,11 +97,18 @@ export default function ProductManagement() {
   // --- OPEN FORM FOR ADDING ---
   const handleAddClick = () => {
     setEditId(null);
-    setFormData({ name: '', sku: '', shortDescription: '', fullDescription: '', price: '', discountPrice: '', categoryId: '' });
+    setFormData({ name: '', sku: '', shortDescription: '', fullDescription: '', price: '', discountPrice: '' });
+    setCategoryIds([]);
     setLocalImages([]);
     setColors([]);
     setSizes([]);
     setView('form');
+  };
+
+  const toggleCategory = (catId) => {
+    setCategoryIds((prev) =>
+      prev.includes(catId) ? prev.filter((id) => id !== catId) : [...prev, catId]
+    );
   };
 
   // --- OPEN FORM FOR EDITING (Auto-fill) ---
@@ -124,10 +131,14 @@ export default function ProductManagement() {
           fullDescription: data.fullDescription || '',
           price: data.price || '',
           discountPrice: data.discountPrice || '',
-          categoryId: data.categoryId || '',
         };
-        
+
         setFormData(mappedFormData);
+        setCategoryIds(
+          Array.isArray(data.categoryIds) && data.categoryIds.length > 0
+            ? data.categoryIds.map(Number)
+            : (data.categoryId ? [Number(data.categoryId)] : [])
+        );
         setColors(data.colors || []);
         setSizes(data.sizes || []);
 
@@ -186,14 +197,14 @@ export default function ProductManagement() {
 
   // --- SAVE PRODUCT (POST or PUT with FormData) ---
   const handleSaveProduct = async () => {
-    if (!formData.name || !formData.categoryId || !formData.price) {
-      alert('Please fill the required fields: Name, Category, and Price.');
+    if (!formData.name || categoryIds.length === 0 || !formData.price) {
+      alert('Please fill the required fields: Name, at least one Category, and Price.');
       return;
     }
 
     setIsSaving(true);
     setUploadProgress(editId ? 'Updating product...' : 'Saving product...');
-    
+
     try {
       const dataToSend = new FormData();
 
@@ -207,6 +218,7 @@ export default function ProductManagement() {
       // Append arrays as JSON strings
       dataToSend.append('colors', JSON.stringify(colors));
       dataToSend.append('sizes', JSON.stringify(sizes));
+      dataToSend.append('categoryIds', JSON.stringify(categoryIds));
 
       // Append existing images so backend knows which ones to keep
       const existingImagesUrls = localImages
@@ -411,14 +423,36 @@ export default function ProductManagement() {
               </div>
             </div>
 
-            <div className="mb-2 w-full sm:w-1/2 pr-0 sm:pr-2">
-              <label className="block text-xs font-medium text-gray-700 mb-1.5">Category <span className="text-red-500">*</span></label>
-              <select name="categoryId" value={formData.categoryId} onChange={handleChange} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:border-black outline-none bg-white">
-                <option value="" disabled>Select a Category</option>
-                {categories.map((cat) => (
-                  <option key={cat.id || cat._id} value={cat.id || cat._id}>{cat.name}</option>
-                ))}
-              </select>
+            <div className="mb-2 w-full">
+              <label className="block text-xs font-medium text-gray-700 mb-1.5">
+                Categories <span className="text-red-500">*</span>
+                <span className="text-gray-400 font-normal"> (select one or more)</span>
+              </label>
+              <div className="flex flex-wrap gap-2 border border-gray-300 rounded-lg p-3 bg-white">
+                {categories.length === 0 && (
+                  <p className="text-xs text-gray-400">No categories available.</p>
+                )}
+                {categories.map((cat) => {
+                  const catId = Number(cat.id || cat._id);
+                  const isSelected = categoryIds.includes(catId);
+                  return (
+                    <label
+                      key={catId}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-medium cursor-pointer transition-colors ${
+                        isSelected ? 'bg-black text-white border-black' : 'bg-white text-gray-700 border-gray-300 hover:border-black'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => toggleCategory(catId)}
+                        className="hidden"
+                      />
+                      {cat.name}
+                    </label>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>

@@ -17,13 +17,15 @@ export async function GET(
 
     const [products]: any = await db.query(
       `
-      SELECT
+      SELECT DISTINCT
         p.*,
         c.name AS categoryName
       FROM product p
       LEFT JOIN category c
         ON c.id = p.categoryId
-      WHERE p.categoryId = ?
+      JOIN productcategory pc
+        ON pc.productId = p.id
+      WHERE pc.categoryId = ?
       ORDER BY p.createdAt DESC
       `,
       [categoryId]
