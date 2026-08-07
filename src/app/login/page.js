@@ -169,12 +169,15 @@ export default function LoginPage() {
               </div>
             </div>
 
-            {/* Remember Me */}
+            {/* Remember Me & Forgot Password */}
             <div className="flex items-center justify-between mt-1 mb-4">
               <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-gray-500 select-none">
                 <input type="checkbox" className="w-4 h-4 accent-black border-gray-300 rounded-sm cursor-pointer" />
                 Remember me
               </label>
+              <Link href="/forgot-password" className="text-xs font-bold text-black border-b border-black hover:text-gray-600 hover:border-gray-600 transition-colors">
+                Forgot Password?
+              </Link>
             </div>
 
             {/* Login Button */}
