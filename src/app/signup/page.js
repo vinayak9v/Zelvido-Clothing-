@@ -4,15 +4,13 @@ import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { User, Mail, Lock, Eye, EyeOff, Award, Tag, Truck, Phone, Loader2 } from 'lucide-react';
+import { User, Lock, Eye, EyeOff, Award, Tag, Truck, Phone, Loader2 } from 'lucide-react';
 
 export default function RegisterPage() {
   const router = useRouter();
 
   // --- STATE MANAGEMENT ---
-  const [step, setStep] = useState(1); // 1 = Register Form, 2 = OTP Form
   const [isLoading, setIsLoading] = useState(false);
-  const [userId, setUserId] = useState(null);
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -21,18 +19,16 @@ export default function RegisterPage() {
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
-    email: '',
     password: '',
     confirmPassword: '',
   });
-  const [otp, setOtp] = useState('');
 
   // --- HANDLERS ---
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  // STEP 1: Register API Call
+  // Register API Call (no OTP - account seedha ban jata hai)
   const handleRegister = async (e) => {
     e.preventDefault();
 
@@ -52,7 +48,6 @@ export default function RegisterPage() {
         body: JSON.stringify({
           name: formData.name,
           phone: formData.phone,
-          email: formData.email,
           password: formData.password,
         }),
       });
@@ -60,53 +55,15 @@ export default function RegisterPage() {
       const result = await response.json();
 
       if (response.ok && result.success) {
-        // Registration successful, move to OTP step
-        setUserId(result.data.userId);
-        alert(result.data.message || "OTP sent successfully!");
-        setStep(2);
+        // Registration successful - seedha login ho jayega
+        localStorage.setItem('token', result.data.token);
+        localStorage.setItem('user', JSON.stringify(result.data.user));
+        router.push('/');
       } else {
         alert(result.message || "Registration failed. Please try again.");
       }
     } catch (error) {
       console.error("Registration error:", error);
-      alert("Something went wrong. Please check your network.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  // STEP 2: Verify OTP API Call
-  const handleVerifyOTP = async (e) => {
-    e.preventDefault();
-    if (!otp) return alert("Please enter the OTP.");
-
-    setIsLoading(true);
-    try {
-      const response = await fetch('/api/auth/verify-otp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          userId: userId,
-          otp: otp,
-        }),
-      });
-
-      const result = await response.json();
-
-      if (response.ok && result.success) {
-        // Save Token and Redirect
-        localStorage.setItem('token', result.data.token);
-        
-        // Optional: Save user info if needed
-        localStorage.setItem('user', JSON.stringify(result.data.user));
-
-        alert("Account verified successfully!");
-        router.push('/'); // Redirect to Home or Dashboard
-      } else {
-        alert(result.message || "Invalid OTP. Please try again.");
-      }
-    } catch (error) {
-      console.error("OTP verification error:", error);
       alert("Something went wrong. Please check your network.");
     } finally {
       setIsLoading(false);
@@ -138,18 +95,15 @@ export default function RegisterPage() {
         {/* Text Content */}
         <div className="relative z-10 max-w-md">
           <h1 className="text-4xl md:text-5xl font-black uppercase tracking-tight leading-[1.1] mb-6">
-            {step === 1 ? "CREATE YOUR \n VIAZO ACCOUNT" : "VERIFY YOUR \n ACCOUNT"}
+            CREATE YOUR <br /> VIAZO ACCOUNT
           </h1>
           <div className="w-12 h-1 bg-white mb-6"></div>
           <p className="text-sm md:text-base text-gray-200 mb-12 font-medium">
-            {step === 1 
-              ? "Join the Viazo movement and enjoy exclusive drops, offers and much more."
-              : "We have sent a One-Time Password to your email address."}
+            Join the Viazo movement and enjoy exclusive drops, offers and much more.
           </p>
 
-          {/* Perks List (Only show on Step 1) */}
-          {step === 1 && (
-            <div className="flex flex-col gap-8">
+          {/* Perks List */}
+          <div className="flex flex-col gap-8">
               <div className="flex items-start gap-5">
                 <div className="w-12 h-12 rounded-full border border-gray-600 flex items-center justify-center shrink-0">
                   <Award size={20} className="text-white" strokeWidth={1.5} />
@@ -178,38 +132,31 @@ export default function RegisterPage() {
                 </div>
               </div>
             </div>
-          )}
         </div>
       </div>
 
       {/* ========================================== */}
-      {/* RIGHT SIDE: REGISTRATION / OTP FORM        */}
+      {/* RIGHT SIDE: REGISTRATION FORM              */}
       {/* ========================================== */}
       <div className="w-full md:w-1/2 flex flex-col justify-center px-8 py-12 md:px-16 lg:px-24 relative">
-        
+
         {/* Top Right "Login" Link (Desktop) */}
-        {step === 1 && (
-          <div className="hidden md:flex justify-end w-full absolute top-8 right-12 text-sm">
-            <span className="text-gray-500 mr-2">Already have an account?</span>
-            <Link href="/login" className="font-bold text-black border-b border-black hover:text-gray-600 hover:border-gray-600 transition-colors">
-              Login
-            </Link>
-          </div>
-        )}
+        <div className="hidden md:flex justify-end w-full absolute top-8 right-12 text-sm">
+          <span className="text-gray-500 mr-2">Already have an account?</span>
+          <Link href="/login" className="font-bold text-black border-b border-black hover:text-gray-600 hover:border-gray-600 transition-colors">
+            Login
+          </Link>
+        </div>
 
         <div className="max-w-md w-full mx-auto">
           <h2 className="text-4xl font-black uppercase tracking-tight mb-2">
-            {step === 1 ? "REGISTER" : "VERIFY OTP"}
+            REGISTER
           </h2>
           <p className="text-sm text-gray-500 mb-8 font-medium">
-            {step === 1 
-              ? "Create your account and start your journey with Viazo." 
-              : `Please enter the OTP sent to ${formData.email}`}
+            Create your account and start your journey with Viazo.
           </p>
 
-          {/* --- STEP 1: REGISTRATION FORM --- */}
-          {step === 1 && (
-            <form onSubmit={handleRegister} className="flex flex-col gap-5">
+          <form onSubmit={handleRegister} className="flex flex-col gap-5">
               
               {/* Full Name Input */}
               <div>
@@ -240,23 +187,6 @@ export default function RegisterPage() {
                     onChange={handleChange}
                     required
                     placeholder="Enter your phone number" 
-                    className="w-full border border-gray-300 py-3 pl-12 pr-4 text-sm outline-none focus:border-black transition-colors"
-                  />
-                </div>
-              </div>
-
-              {/* Email Input */}
-              <div>
-                <label className="block text-xs font-semibold text-gray-600 mb-2">Email Address</label>
-                <div className="relative">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} strokeWidth={1.5} />
-                  <input 
-                    type="email" 
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    required
-                    placeholder="Enter your email address" 
                     className="w-full border border-gray-300 py-3 pl-12 pr-4 text-sm outline-none focus:border-black transition-colors"
                   />
                 </div>
@@ -331,48 +261,9 @@ export default function RegisterPage() {
                 {isLoading ? "CREATING..." : "CREATE ACCOUNT"}
               </button>
             </form>
-          )}
 
-          {/* --- STEP 2: OTP VERIFICATION FORM --- */}
-          {step === 2 && (
-            <form onSubmit={handleVerifyOTP} className="flex flex-col gap-5">
-              <div>
-                <label className="block text-xs font-semibold text-gray-600 mb-2">Enter OTP</label>
-                <div className="relative">
-                  <input 
-                    type="text" 
-                    value={otp}
-                    onChange={(e) => setOtp(e.target.value)}
-                    required
-                    placeholder="123456" 
-                    maxLength={6}
-                    className="w-full border border-gray-300 py-3 px-4 text-center text-xl tracking-[0.5em] font-bold outline-none focus:border-black transition-colors"
-                  />
-                </div>
-              </div>
-
-              <button 
-                type="submit" 
-                disabled={isLoading}
-                className="w-full flex items-center justify-center gap-2 bg-black text-white text-xs font-bold uppercase tracking-widest py-4 hover:bg-gray-800 transition-colors active:scale-[0.99] disabled:bg-gray-600"
-              >
-                {isLoading && <Loader2 size={16} className="animate-spin" />}
-                {isLoading ? "VERIFYING..." : "VERIFY OTP"}
-              </button>
-              
-              <button 
-                type="button" 
-                onClick={() => setStep(1)} 
-                className="text-xs text-gray-500 hover:text-black font-semibold mt-2 underline"
-              >
-                Go back to registration
-              </button>
-            </form>
-          )}
-
-          {/* Divider & Social Logins (Only show on Step 1) */}
-          {step === 1 && (
-            <>
+          {/* Divider & Social Logins */}
+          <>
               <div className="flex items-center my-8">
                 <div className="flex-1 border-t border-gray-200"></div>
                 <span className="px-4 text-xs font-semibold text-gray-400 uppercase tracking-widest">OR</span>
@@ -402,7 +293,6 @@ export default function RegisterPage() {
                 </Link>
               </div>
             </>
-          )}
 
         </div>
       </div>

@@ -4,35 +4,33 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Mail, Lock, Eye, EyeOff, Award, ShieldCheck, PackageOpen, Truck } from 'lucide-react';
+import { Phone, Lock, Eye, EyeOff, Award, ShieldCheck, PackageOpen, Truck } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
-  
+
   // Form and UI States
   const [showPassword, setShowPassword] = useState(false);
-  const [identifier, setIdentifier] = useState(''); // Changed from email to identifier
+  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
   // Handle Form Submission
   const handleLogin = async (e) => {
-    e.preventDefault(); 
+    e.preventDefault();
     setError('');
     setIsLoading(true);
 
     try {
-      // Integrated your exact cURL request here
       const response = await fetch('/api/auth/login', {
         method: 'POST',
         headers: {
-          'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sZSI6InN1cGVyX2FkbWluIiwiZXhwIjoxNzgwMjIzMDI1fQ.XMSzOp3oLfYkzU_OpyUBI69q44Ah6YsIelORyJHcWOI',
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ 
-          identifier: identifier, 
-          password: password 
+        body: JSON.stringify({
+          phone: phone,
+          password: password
         }),
       });
 
@@ -132,17 +130,17 @@ export default function LoginPage() {
               </div>
             )}
 
-            {/* Identifier Input (Email or Phone) */}
+            {/* Phone Number Input */}
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-2">Email or Phone Number</label>
+              <label className="block text-xs font-semibold text-gray-600 mb-2">Phone Number</label>
               <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} strokeWidth={1.5} />
-                <input 
-                  type="text" // Changed from email to text to support phone numbers
+                <Phone className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} strokeWidth={1.5} />
+                <input
+                  type="tel"
                   required
-                  value={identifier}
-                  onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder="Enter email or phone number" 
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="Enter your phone number"
                   className="w-full border border-gray-300 py-3 pl-12 pr-4 text-sm outline-none focus:border-black transition-colors"
                 />
               </div>
@@ -171,15 +169,12 @@ export default function LoginPage() {
               </div>
             </div>
 
-            {/* Remember Me & Forgot Password */}
+            {/* Remember Me */}
             <div className="flex items-center justify-between mt-1 mb-4">
               <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-gray-500 select-none">
                 <input type="checkbox" className="w-4 h-4 accent-black border-gray-300 rounded-sm cursor-pointer" />
                 Remember me
               </label>
-              <Link href="/forgot-password" className="text-xs font-bold text-black border-b border-black hover:text-gray-600 hover:border-gray-600 transition-colors">
-                Forgot Password?
-              </Link>
             </div>
 
             {/* Login Button */}
