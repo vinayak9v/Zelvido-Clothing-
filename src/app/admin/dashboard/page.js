@@ -98,7 +98,7 @@ export default function AdminDashboard() {
                     {/* Submenu for Products */}
                     {isProductsMenuOpen && (
                       <div className="pl-11 pr-3 flex flex-col gap-1">
-                        <button onClick={() => setActivePage('All Products')} className={`py-2 text-left transition-colors ${activePage === 'All Products' ? 'text-white font-medium' : 'text-gray-400 hover:text-white'}`}>All Products</button>
+                        {/* <button onClick={() => setActivePage('All Products')} className={`py-2 text-left transition-colors ${activePage === 'All Products' ? 'text-white font-medium' : 'text-gray-400 hover:text-white'}`}>All Products</button> */}
                         <button onClick={() => setActivePage('Add Product')} className={`py-2 text-left rounded-lg transition-colors ${activePage === 'Add Product' ? 'text-white bg-white/10 px-3 font-medium' : 'text-gray-400 hover:text-white'}`}>Add Product</button>
                         <button onClick={() => setActivePage('Categories')} className={`py-2 text-left transition-colors ${activePage === 'Categories' ? 'text-white font-medium' : 'text-gray-400 hover:text-white'}`}>Categories</button>
                       </div>
