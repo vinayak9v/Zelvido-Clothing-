@@ -7,7 +7,7 @@ import { useSearchParams } from 'next/navigation';
 import { useSelector, useDispatch } from 'react-redux';
 import { removeFromCart, updateQuantity } from '../../../../redux/cartSlice';
 import { ArrowLeft, Minus, Plus, X, Tag, Layers, RefreshCcw, ShieldCheck, Truck, MapPin } from 'lucide-react';
-import GuestCheckoutForm, { EMPTY_GUEST_INFO, isGuestInfoComplete } from '../../../components/components/GuestCheckoutForm';
+import { EMPTY_GUEST_INFO, isGuestInfoComplete, GuestCheckoutModal } from '../../../components/components/GuestCheckoutForm';
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +30,8 @@ function CartContent() {
   const [addresses, setAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState('');
   const [guestInfo, setGuestInfo] = useState(EMPTY_GUEST_INFO);
+  const [showGuestModal, setShowGuestModal] = useState(false);
+  const [pendingAction, setPendingAction] = useState(null); // 'cashfree' | 'cod'
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [isCodLoading, setIsCodLoading] = useState(false);
   const [paymentStatus, setPaymentStatus] = useState(null); // 'success' | 'failed' | 'verifying' | 'cod_success'
@@ -246,6 +248,31 @@ function CartContent() {
     }
   };
 
+  // --- 5. CHECKOUT BUTTON CLICKS: login hai to direct proceed, warna guest modal khole ---
+  const onPayButtonClick = () => {
+    if (token) {
+      handleCheckout();
+    } else {
+      setPendingAction('cashfree');
+      setShowGuestModal(true);
+    }
+  };
+
+  const onCodButtonClick = () => {
+    if (token) {
+      handleCODCheckout();
+    } else {
+      setPendingAction('cod');
+      setShowGuestModal(true);
+    }
+  };
+
+  const handleGuestModalConfirm = () => {
+    setShowGuestModal(false);
+    if (pendingAction === 'cashfree') handleCheckout();
+    else if (pendingAction === 'cod') handleCODCheckout();
+  };
+
   // --- CART HANDLERS ---
   const handleUpdateQuantity = (id, currentQuantity, change) => {
     const newQuantity = currentQuantity + change;
@@ -392,7 +419,7 @@ function CartContent() {
               <span className="text-2xl font-black">₹{total > 0 ? total.toLocaleString('en-IN') : 0}</span>
             </div>
 
-            {/* Address Selection (logged-in) OR Guest Checkout Form */}
+            {/* Address Selection (logged-in only - guests get a modal at checkout) */}
             {cartItems.length > 0 && (
               token ? (
                 <div className="mb-6">
@@ -419,16 +446,18 @@ function CartContent() {
                   )}
                 </div>
               ) : (
-                <GuestCheckoutForm guestInfo={guestInfo} onChange={setGuestInfo} />
+                <p className="text-xs text-gray-500 mb-6">
+                  You'll be asked for your delivery details when you checkout.
+                </p>
               )
             )}
 
             <div className="flex flex-col gap-3">
               {/* Cashfree Payment Button */}
               <button
-                onClick={handleCheckout}
+                onClick={onPayButtonClick}
                 className={`w-full text-white text-[11px] font-black uppercase tracking-widest py-4 transition-colors flex justify-center items-center gap-2 ${
-                  cartItems.length === 0 || isProcessing || (token ? (!selectedAddressId && addresses.length > 0) : !isGuestInfoComplete(guestInfo))
+                  cartItems.length === 0 || isProcessing || (token && !selectedAddressId && addresses.length > 0)
                     ? 'bg-gray-400 cursor-not-allowed'
                     : 'bg-black hover:bg-gray-800 active:scale-[0.98]'
                 }`}
@@ -439,9 +468,9 @@ function CartContent() {
 
               {/* Cash On Delivery Button */}
               <button
-                onClick={handleCODCheckout}
+                onClick={onCodButtonClick}
                 className={`w-full border border-black text-black text-[11px] font-black uppercase tracking-widest py-4 transition-colors flex justify-center items-center gap-2 ${
-                  cartItems.length === 0 || isProcessing || (token ? (!selectedAddressId && addresses.length > 0) : !isGuestInfoComplete(guestInfo))
+                  cartItems.length === 0 || isProcessing || (token && !selectedAddressId && addresses.length > 0)
                     ? 'border-gray-400 text-gray-400 cursor-not-allowed bg-transparent'
                     : 'bg-white hover:bg-gray-100 active:scale-[0.98]'
                 }`}
@@ -490,6 +519,16 @@ function CartContent() {
         </div>
 
       </div>
+
+      <GuestCheckoutModal
+        isOpen={showGuestModal}
+        guestInfo={guestInfo}
+        onChange={setGuestInfo}
+        onClose={() => setShowGuestModal(false)}
+        onConfirm={handleGuestModalConfirm}
+        isSubmitting={isProcessing}
+        confirmLabel={pendingAction === 'cod' ? 'PLACE COD ORDER' : 'CONTINUE TO PAYMENT'}
+      />
     </div>
   );
 }

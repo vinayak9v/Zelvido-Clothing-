@@ -1,19 +1,16 @@
 'use client';
 
-import { User, Phone, MapPin } from 'lucide-react';
+import { User, Phone, X, Loader2 } from 'lucide-react';
 
 // Login ke bina checkout karne wale users ke liye naam/phone/delivery address form.
-export default function GuestCheckoutForm({ guestInfo, onChange }) {
+// Sirf GuestCheckoutModal ke andar use hota hai.
+function GuestCheckoutForm({ guestInfo, onChange }) {
   const handleChange = (e) => {
     onChange({ ...guestInfo, [e.target.name]: e.target.value });
   };
 
   return (
     <div className="flex flex-col gap-3 mb-6">
-      <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-600">
-        <MapPin size={14} /> GUEST CHECKOUT DETAILS
-      </label>
-
       <div className="relative">
         <User className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} strokeWidth={1.5} />
         <input
@@ -105,5 +102,45 @@ export function isGuestInfoComplete(guestInfo) {
     guestInfo.city.trim() &&
     guestInfo.state.trim() &&
     guestInfo.pincode.trim()
+  );
+}
+
+// Login na hone par checkout button click hote hi yeh popup khulta hai.
+// Login wale users ke liye yeh kabhi nahi dikhta - unka flow direct address se chalta hai.
+export function GuestCheckoutModal({ isOpen, guestInfo, onChange, onClose, onConfirm, isSubmitting, confirmLabel }) {
+  if (!isOpen) return null;
+
+  const handleConfirm = () => {
+    if (!isGuestInfoComplete(guestInfo)) {
+      alert('Please fill your name, phone and complete delivery address.');
+      return;
+    }
+    onConfirm();
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <div className="bg-white w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl">
+        <div className="flex items-center justify-between p-5 border-b border-gray-200">
+          <h3 className="text-sm font-black uppercase tracking-widest">Guest Checkout Details</h3>
+          <button onClick={onClose} className="text-gray-400 hover:text-black transition-colors" aria-label="Close">
+            <X size={20} />
+          </button>
+        </div>
+
+        <div className="p-5">
+          <GuestCheckoutForm guestInfo={guestInfo} onChange={onChange} />
+
+          <button
+            onClick={handleConfirm}
+            disabled={isSubmitting}
+            className="w-full flex items-center justify-center gap-2 bg-black text-white text-[11px] font-black uppercase tracking-widest py-4 hover:bg-gray-800 transition-colors disabled:bg-gray-400"
+          >
+            {isSubmitting && <Loader2 size={16} className="animate-spin" />}
+            {isSubmitting ? 'PROCESSING...' : confirmLabel}
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }

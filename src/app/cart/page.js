@@ -1,6 +1,6 @@
 
 "use client";
-import React, { Suspense } from 'react'
+import React from 'react'
 
 import Navbar from '../../components/components/Navbar'
 
@@ -11,15 +11,8 @@ function page() {
   return (
     <div>
       <Navbar/>
-
-      <Suspense fallback={<div className="p-10 text-center">Loading cart...</div>}>
-        <CartPage/>
-      </Suspense>
-      {/* <Footer/> */}
-
       <CartPage/>
       <Footer/>
-
     </div>
   )
 }
