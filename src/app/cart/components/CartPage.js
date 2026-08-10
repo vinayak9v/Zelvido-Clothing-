@@ -3,16 +3,16 @@
 import { useState, useEffect, Suspense } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useSelector, useDispatch } from 'react-redux';
-import { removeFromCart, updateQuantity } from '../../../../redux/cartSlice'; 
+import { removeFromCart, updateQuantity } from '../../../../redux/cartSlice';
 import { ArrowLeft, Minus, Plus, X, Tag, Layers, RefreshCcw, ShieldCheck, Truck, MapPin } from 'lucide-react';
+import GuestCheckoutForm, { EMPTY_GUEST_INFO, isGuestInfoComplete } from '../../../components/components/GuestCheckoutForm';
 
 export const dynamic = "force-dynamic";
 
 function CartContent() {
-  const router = useRouter();
-  const searchParams = useSearchParams(); 
+  const searchParams = useSearchParams();
   
   // --- HYDRATION FIX ---
   const [isMounted, setIsMounted] = useState(false);
@@ -29,8 +29,9 @@ function CartContent() {
   const [token, setToken] = useState('');
   const [addresses, setAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState('');
+  const [guestInfo, setGuestInfo] = useState(EMPTY_GUEST_INFO);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
-  const [isCodLoading, setIsCodLoading] = useState(false); 
+  const [isCodLoading, setIsCodLoading] = useState(false);
   const [paymentStatus, setPaymentStatus] = useState(null); // 'success' | 'failed' | 'verifying' | 'cod_success'
 
   const API_BASE = '/api/user';
@@ -67,11 +68,11 @@ function CartContent() {
     // If mobile browser blocks modal and redirects, they will come back here
     const orderId = searchParams.get('order_id');
 
-    if (orderId && token) {
+    if (orderId) {
       setPaymentStatus('verifying');
       verifyPayment(orderId);
     }
-  }, [searchParams, token]);
+  }, [searchParams]);
 
   const verifyPayment = async (orderId) => {
     try {
@@ -79,7 +80,7 @@ function CartContent() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
         },
         body: JSON.stringify({ order_id: orderId })
       });
@@ -102,22 +103,22 @@ function CartContent() {
 
   // --- 3. CREATE ORDER & PROCEED TO CASHFREE PAYMENT (MODAL) ---
   const handleCheckout = async () => {
-    if (!token) {
-      alert("Please login to proceed to checkout.");
-      router.push('/login');
-      return;
-    }
-    if (!selectedAddressId) {
-      alert("Please select a delivery address or add one in your profile.");
+    if (token) {
+      if (!selectedAddressId) {
+        alert("Please select a delivery address or add one in your profile.");
+        return;
+      }
+    } else if (!isGuestInfoComplete(guestInfo)) {
+      alert("Please fill your name, phone and complete delivery address.");
       return;
     }
 
     setIsCheckingOut(true);
     try {
       const formattedItems = cartItems.map(item => ({
-        productId: Number(item.id) || item.productId, 
+        productId: Number(item.id) || item.productId,
         quantity: Number(item.quantity),
-        price: Number(item.price), 
+        price: Number(item.price),
         size: item.size?.toString() || "",
         color: item.color || ""
       }));
@@ -126,12 +127,13 @@ function CartContent() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
         },
-        body: JSON.stringify({ 
-          addressId: Number(selectedAddressId), 
-          items: formattedItems 
-        })
+        body: JSON.stringify(
+          token
+            ? { addressId: Number(selectedAddressId), items: formattedItems }
+            : { guest: guestInfo, items: formattedItems }
+        )
       });
       
       const responseText = await res.text();
@@ -188,13 +190,13 @@ function CartContent() {
 
   // --- 4. CASH ON DELIVERY (COD) CHECKOUT ---
   const handleCODCheckout = async () => {
-    if (!token) {
-      alert("Please login to proceed to checkout.");
-      router.push('/login');
-      return;
-    }
-    if (!selectedAddressId) {
-      alert("Please select a delivery address or add one in your profile.");
+    if (token) {
+      if (!selectedAddressId) {
+        alert("Please select a delivery address or add one in your profile.");
+        return;
+      }
+    } else if (!isGuestInfoComplete(guestInfo)) {
+      alert("Please fill your name, phone and complete delivery address.");
       return;
     }
 
@@ -203,7 +205,7 @@ function CartContent() {
       const formattedItems = cartItems.map(item => ({
         productId: Number(item.id) || item.productId,
         quantity: Number(item.quantity),
-        price: Number(item.price), 
+        price: Number(item.price),
         size: item.size?.toString() || "",
         color: item.color || ""
       }));
@@ -212,12 +214,13 @@ function CartContent() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
         },
-        body: JSON.stringify({
-          addressId: Number(selectedAddressId),
-          items: formattedItems
-        })
+        body: JSON.stringify(
+          token
+            ? { addressId: Number(selectedAddressId), items: formattedItems }
+            : { guest: guestInfo, items: formattedItems }
+        )
       });
 
       let data;
@@ -389,40 +392,44 @@ function CartContent() {
               <span className="text-2xl font-black">₹{total > 0 ? total.toLocaleString('en-IN') : 0}</span>
             </div>
 
-            {/* Address Selection */}
+            {/* Address Selection (logged-in) OR Guest Checkout Form */}
             {cartItems.length > 0 && (
-              <div className="mb-6">
-                <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-600 mb-2">
-                  <MapPin size={14} /> DELIVER TO:
-                </label>
-                {addresses.length > 0 ? (
-                  <select 
-                    value={selectedAddressId}
-                    onChange={(e) => setSelectedAddressId(e.target.value)}
-                    className="w-full border border-gray-300 bg-white p-3 text-sm outline-none focus:border-black cursor-pointer"
-                  >
-                    <option value="" disabled>Select Delivery Address</option>
-                    {addresses.map((addr) => (
-                      <option key={addr.id} value={addr.id}>
-                        {addr.label ? `${addr.label} - ` : ''} {addr.line1}, {addr.city} - {addr.pincode}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <div className="text-sm text-gray-500">
-                    No address found. <Link href="/profile" className="text-black border-b border-black font-semibold">Add one in Profile</Link>.
-                  </div>
-                )}
-              </div>
+              token ? (
+                <div className="mb-6">
+                  <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-600 mb-2">
+                    <MapPin size={14} /> DELIVER TO:
+                  </label>
+                  {addresses.length > 0 ? (
+                    <select
+                      value={selectedAddressId}
+                      onChange={(e) => setSelectedAddressId(e.target.value)}
+                      className="w-full border border-gray-300 bg-white p-3 text-sm outline-none focus:border-black cursor-pointer"
+                    >
+                      <option value="" disabled>Select Delivery Address</option>
+                      {addresses.map((addr) => (
+                        <option key={addr.id} value={addr.id}>
+                          {addr.label ? `${addr.label} - ` : ''} {addr.line1}, {addr.city} - {addr.pincode}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <div className="text-sm text-gray-500">
+                      No address found. <Link href="/profile" className="text-black border-b border-black font-semibold">Add one in Profile</Link>.
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <GuestCheckoutForm guestInfo={guestInfo} onChange={setGuestInfo} />
+              )
             )}
 
             <div className="flex flex-col gap-3">
               {/* Cashfree Payment Button */}
-              <button 
+              <button
                 onClick={handleCheckout}
                 className={`w-full text-white text-[11px] font-black uppercase tracking-widest py-4 transition-colors flex justify-center items-center gap-2 ${
-                  cartItems.length === 0 || isProcessing || (!selectedAddressId && addresses.length > 0) 
-                    ? 'bg-gray-400 cursor-not-allowed' 
+                  cartItems.length === 0 || isProcessing || (token ? (!selectedAddressId && addresses.length > 0) : !isGuestInfoComplete(guestInfo))
+                    ? 'bg-gray-400 cursor-not-allowed'
                     : 'bg-black hover:bg-gray-800 active:scale-[0.98]'
                 }`}
                 disabled={cartItems.length === 0 || isProcessing}
@@ -431,11 +438,11 @@ function CartContent() {
               </button>
 
               {/* Cash On Delivery Button */}
-              <button 
+              <button
                 onClick={handleCODCheckout}
                 className={`w-full border border-black text-black text-[11px] font-black uppercase tracking-widest py-4 transition-colors flex justify-center items-center gap-2 ${
-                  cartItems.length === 0 || isProcessing || (!selectedAddressId && addresses.length > 0) 
-                    ? 'border-gray-400 text-gray-400 cursor-not-allowed bg-transparent' 
+                  cartItems.length === 0 || isProcessing || (token ? (!selectedAddressId && addresses.length > 0) : !isGuestInfoComplete(guestInfo))
+                    ? 'border-gray-400 text-gray-400 cursor-not-allowed bg-transparent'
                     : 'bg-white hover:bg-gray-100 active:scale-[0.98]'
                 }`}
                 disabled={cartItems.length === 0 || isProcessing}

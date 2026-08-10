@@ -11,6 +11,13 @@ export async function GET(req: NextRequest) {
         o.id,
         o.userId,
         o.addressId,
+        o.guestName,
+        o.guestPhone,
+        o.guestAddressLine1,
+        o.guestAddressLine2,
+        o.guestCity,
+        o.guestState,
+        o.guestPincode,
         o.status,
         o.total,
         o.paymentMethod,
@@ -80,21 +87,22 @@ export async function GET(req: NextRequest) {
         [order.id]
       );
 
+      // Guest order ho to userId/addressId null hote hain - tab guest* columns se fallback lein
       order.customer = {
         id: order.customerId,
-        name: order.customerName,
+        name: order.customerName || order.guestName,
         email: order.email,
-        phone: order.phone,
+        phone: order.phone || order.guestPhone,
       };
 
       order.address = {
         id: order.addressId,
         label: order.label,
-        line1: order.line1,
-        line2: order.line2,
-        city: order.city,
-        state: order.state,
-        pincode: order.pincode,
+        line1: order.line1 || order.guestAddressLine1,
+        line2: order.line2 || order.guestAddressLine2,
+        city: order.city || order.guestCity,
+        state: order.state || order.guestState,
+        pincode: order.pincode || order.guestPincode,
         isDefault: order.isDefault,
       };
 
@@ -127,6 +135,14 @@ export async function GET(req: NextRequest) {
       delete order.state;
       delete order.pincode;
       delete order.isDefault;
+
+      delete order.guestName;
+      delete order.guestPhone;
+      delete order.guestAddressLine1;
+      delete order.guestAddressLine2;
+      delete order.guestCity;
+      delete order.guestState;
+      delete order.guestPincode;
     }
 
     return ok({

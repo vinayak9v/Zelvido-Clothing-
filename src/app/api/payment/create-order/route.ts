@@ -1,37 +1,75 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import db from "../../../../lib/db";
-import { ok, fail, requireUser } from "../../../../lib/utils";
+import { ok, fail, getOptionalUser } from "../../../../lib/utils";
 
 export async function POST(req: NextRequest) {
   let connection: any;
 
   try {
-    // 1. User Authentication (Just like your COD code)
-    const result = await requireUser(req);
-    if (result instanceof NextResponse) {
-      return result;
-    }
-    const userId = result;
+    // 1. Login hai to userId milega, warna guest checkout (null)
+    const userId = await getOptionalUser(req);
 
     // 2. Get Request Data
-    const { addressId, items } = await req.json();
-
-    if (!addressId) {
-      return fail("Address is required");
-    }
+    const { addressId, guest, items } = await req.json();
 
     if (!items || !Array.isArray(items) || items.length === 0) {
       return fail("Cart is empty");
     }
 
-    // 3. Address Verify (Using 'address' table like your COD code)
-    const [address]: any = await db.query(
-      `SELECT id FROM address WHERE id = ? AND userId = ? LIMIT 1`,
-      [addressId, userId]
-    );
+    let finalAddressId: number | null = null;
+    let guestFields: any = null;
+    let customerName = "Customer";
+    let customerPhone = "";
 
-    if (address.length === 0) {
-      return fail("Invalid address");
+    if (userId) {
+      // 3a. Registered user - saved address verify karein
+      if (!addressId) {
+        return fail("Address is required");
+      }
+
+      const [address]: any = await db.query(
+        `SELECT id FROM address WHERE id = ? AND userId = ? LIMIT 1`,
+        [addressId, userId]
+      );
+
+      if (address.length === 0) {
+        return fail("Invalid address");
+      }
+
+      finalAddressId = addressId;
+
+      const [userRows]: any = await db.query(
+        "SELECT name, phone FROM user WHERE id = ? LIMIT 1",
+        [userId]
+      );
+
+      customerName = userRows[0]?.name || customerName;
+      customerPhone = userRows[0]?.phone || "";
+    } else {
+      // 3b. Guest checkout - naam/phone/address seedha body se
+      if (
+        !guest?.name?.trim() ||
+        !guest?.phone?.trim() ||
+        !guest?.line1?.trim() ||
+        !guest?.city?.trim() ||
+        !guest?.state?.trim() ||
+        !guest?.pincode?.trim()
+      ) {
+        return fail("Name, phone and complete address are required");
+      }
+
+      guestFields = {
+        name: guest.name.trim(),
+        phone: guest.phone.trim(),
+        line1: guest.line1.trim(),
+        line2: guest.line2?.trim() || null,
+        city: guest.city.trim(),
+        state: guest.state.trim(),
+        pincode: guest.pincode.trim(),
+      };
+
+      customerName = guestFields.name;
+      customerPhone = guestFields.phone;
     }
 
     // 4. Total Calculate (Directly from items array)
@@ -44,18 +82,40 @@ export async function POST(req: NextRequest) {
     connection = await db.getConnection();
     await connection.beginTransaction();
 
-    const merchantOrderId = `ORD-${Date.now()}-${userId}`;
+    const merchantOrderId = `ORD-${Date.now()}-${userId ?? "guest"}`;
 
     // 6. Create Order in 'orders' table
     const [orderResult]: any = await connection.query(
       `
-      INSERT INTO orders 
-      (userId, addressId, status, total, merchantOrderId, paymentMethod, paymentStatus) 
-      VALUES (?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO orders
+      (
+        userId,
+        addressId,
+        guestName,
+        guestPhone,
+        guestAddressLine1,
+        guestAddressLine2,
+        guestCity,
+        guestState,
+        guestPincode,
+        status,
+        total,
+        merchantOrderId,
+        paymentMethod,
+        paymentStatus
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `,
       [
         userId,
-        addressId,
+        finalAddressId,
+        guestFields?.name ?? null,
+        guestFields?.phone ?? null,
+        guestFields?.line1 ?? null,
+        guestFields?.line2 ?? null,
+        guestFields?.city ?? null,
+        guestFields?.state ?? null,
+        guestFields?.pincode ?? null,
         "PENDING", // Online order initially pending
         total,
         merchantOrderId,
@@ -70,8 +130,8 @@ export async function POST(req: NextRequest) {
     for (const item of items) {
       await connection.query(
         `
-        INSERT INTO orderitem 
-        (orderId, productId, quantity, price, size, color) 
+        INSERT INTO orderitem
+        (orderId, productId, quantity, price, size, color)
         VALUES (?, ?, ?, ?, ?, ?)
         `,
         [
@@ -91,18 +151,18 @@ export async function POST(req: NextRequest) {
       order_amount: total,
       order_currency: "INR",
       customer_details: {
-        customer_id: String(userId),
-        customer_phone: "9999999999", // Note: Cashfree requires phone. Update if you have it in DB.
-        customer_name: `User ${userId}`, 
-        customer_email: `user${userId}@example.com`,
+        customer_id: userId ? String(userId) : `guest-${orderId}`,
+        customer_phone: customerPhone || "9999999999",
+        customer_name: customerName,
+        customer_email: `${customerPhone || "guest"}@viazo.in`,
       },
       order_meta: {
         return_url: `${process.env.NEXT_PUBLIC_BASE_URL || "https://www.viazo.in"}/checkout/status?order_id=${merchantOrderId}`,
       }
     };
 
-    const CASHFREE_API_URL = process.env.CASHFREE_ENV === "PROD" 
-      ? "https://api.cashfree.com/pg/orders" 
+    const CASHFREE_API_URL = process.env.CASHFREE_ENV === "PROD"
+      ? "https://api.cashfree.com/pg/orders"
       : "https://sandbox.cashfree.com/pg/orders";
 
     // 9. Call Cashfree API
@@ -120,7 +180,7 @@ export async function POST(req: NextRequest) {
 
     const responseText = await cashfreeResponse.text();
     let cashfreeData: any = {};
-    
+
     try {
       cashfreeData = JSON.parse(responseText);
     } catch (e) {
@@ -129,27 +189,27 @@ export async function POST(req: NextRequest) {
 
     if (!cashfreeResponse.ok) {
       console.error("Cashfree API Error:", cashfreeData);
-      await connection.rollback(); 
+      await connection.rollback();
       return fail("Failed to create Cashfree order");
     }
 
     // 10. Save Payment details in 'payment' table
     await connection.query(
       `
-      INSERT INTO payment 
-      (orderId, paymentGateway, gatewayOrderId, paymentSessionId, amount, currency, status, gatewayResponse) 
+      INSERT INTO payment
+      (orderId, paymentGateway, gatewayOrderId, paymentSessionId, amount, currency, status, gatewayResponse)
       VALUES (?, 'CASHFREE', ?, ?, ?, 'INR', 'PENDING', ?)
       `,
       [
-        orderId, 
-        cashfreeData.order_id, 
-        cashfreeData.payment_session_id, 
-        total, 
+        orderId,
+        cashfreeData.order_id,
+        cashfreeData.payment_session_id,
+        total,
         JSON.stringify(cashfreeData)
       ]
     );
 
-    // 11. Commit Transaction 
+    // 11. Commit Transaction
     await connection.commit();
 
     return ok({

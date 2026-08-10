@@ -1,16 +1,14 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import db from "../../../../lib/db";
-import { ok, fail, requireUser } from "../../../../lib/utils";
+import { ok, fail } from "../../../../lib/utils";
 
 export async function POST(req: NextRequest) {
   let connection: any;
 
   try {
-    // 1. User Authentication
-    const result = await requireUser(req);
-    if (result instanceof NextResponse) {
-      return result;
-    }
+    // Guest checkout ke baad bhi yeh callback aata hai (koi token nahi hota),
+    // aur yeh sirf merchantOrderId se status check karta hai - koi userId-based
+    // ownership check pehle bhi nahi tha, isliye auth zaroori nahi hai.
 
     // 2. Get merchantOrderId from Request Body
     const { order_id } = await req.json();

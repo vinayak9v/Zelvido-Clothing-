@@ -71,3 +71,21 @@ export async function requireUser(
 
   return payload.userId;
 }
+
+// Guest checkout allow karne wale routes ke liye - token ho to userId, na ho to null (fail nahi karta)
+export async function getOptionalUser(
+  req: NextRequest
+): Promise<number | null> {
+  const authHeader = req.headers.get("authorization") ?? "";
+  const token = authHeader.startsWith("Bearer ")
+    ? authHeader.slice(7)
+    : null;
+
+  if (!token) {
+    return null;
+  }
+
+  const payload = verifyToken(token);
+
+  return payload ? payload.userId : null;
+}

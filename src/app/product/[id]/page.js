@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import Navbar from '../../../components/components/Navbar';
 import Footer from '../../../components/components/Footer';
+import GuestCheckoutForm, { EMPTY_GUEST_INFO, isGuestInfoComplete } from '../../../components/components/GuestCheckoutForm';
 
 export default function ProductPage() {
   const params = useParams(); 
@@ -36,7 +37,8 @@ export default function ProductPage() {
   const [token, setToken] = useState('');
   const [addresses, setAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState('');
-  
+  const [guestInfo, setGuestInfo] = useState(EMPTY_GUEST_INFO);
+
   // Checkout States
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [isCodLoading, setIsCodLoading] = useState(false);
@@ -104,11 +106,11 @@ export default function ProductPage() {
   useEffect(() => {
     const orderId = searchParams.get('order_id');
 
-    if (orderId && token) {
+    if (orderId) {
       setPaymentStatus('verifying');
       verifyPayment(orderId);
     }
-  }, [searchParams, token]);
+  }, [searchParams]);
 
   const verifyPayment = async (orderId) => {
     try {
@@ -116,7 +118,7 @@ export default function ProductPage() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
         },
         body: JSON.stringify({ order_id: orderId })
       });
@@ -151,13 +153,13 @@ export default function ProductPage() {
 
   // --- HANDLE CASHFREE CHECKOUT (MODAL) ---
   const handleBuyNow = async () => {
-    if (!token) {
-      alert("Please login to proceed to checkout.");
-      router.push('/login');
-      return;
-    }
-    if (!selectedAddressId) {
-      alert("Please select a delivery address or add one in your profile.");
+    if (token) {
+      if (!selectedAddressId) {
+        alert("Please select a delivery address or add one in your profile.");
+        return;
+      }
+    } else if (!isGuestInfoComplete(guestInfo)) {
+      alert("Please fill your name, phone and complete delivery address.");
       return;
     }
 
@@ -177,12 +179,13 @@ export default function ProductPage() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
         },
-        body: JSON.stringify({ 
-          addressId: Number(selectedAddressId), 
-          items: singleItemPayload 
-        })
+        body: JSON.stringify(
+          token
+            ? { addressId: Number(selectedAddressId), items: singleItemPayload }
+            : { guest: guestInfo, items: singleItemPayload }
+        )
       });
       
       const responseText = await res.text();
@@ -232,13 +235,13 @@ export default function ProductPage() {
 
   // --- HANDLE COD CHECKOUT ---
   const handleCODCheckout = async () => {
-    if (!token) {
-      alert("Please login to proceed to checkout.");
-      router.push('/login');
-      return;
-    }
-    if (!selectedAddressId) {
-      alert("Please select a delivery address or add one in your profile.");
+    if (token) {
+      if (!selectedAddressId) {
+        alert("Please select a delivery address or add one in your profile.");
+        return;
+      }
+    } else if (!isGuestInfoComplete(guestInfo)) {
+      alert("Please fill your name, phone and complete delivery address.");
       return;
     }
 
@@ -246,11 +249,11 @@ export default function ProductPage() {
     setPaymentStatus(null);
     try {
       const currentPrice = productData.discountPrice ? parseFloat(productData.discountPrice) : parseFloat(productData.price);
-      
+
       const singleItemPayload = [{
         productId: Number(productData.id),
         quantity: Number(quantity),
-        price: currentPrice, 
+        price: currentPrice,
         size: activeSize?.toString() || "",
         color: typeof productData.colors?.[activeColor] === 'object' ? productData.colors[activeColor].color : (productData.colors?.[activeColor] || "")
       }];
@@ -259,12 +262,13 @@ export default function ProductPage() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
         },
-        body: JSON.stringify({
-          addressId: Number(selectedAddressId),
-          items: singleItemPayload
-        })
+        body: JSON.stringify(
+          token
+            ? { addressId: Number(selectedAddressId), items: singleItemPayload }
+            : { guest: guestInfo, items: singleItemPayload }
+        )
       });
 
       let data;
@@ -484,14 +488,14 @@ export default function ProductPage() {
                 </div>
               )}
 
-              {/* Checkout Address Selector */}
-              {token && (
+              {/* Checkout Address Selector (logged-in) OR Guest Checkout Form */}
+              {token ? (
                 <div className="mb-5 md:mb-6 bg-[#f9f9f9] p-3 sm:p-4 border border-gray-200 rounded w-full">
                   <label className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-gray-600 mb-2 sm:mb-3">
                     <MapPin size={12} className="sm:w-3.5 sm:h-3.5 shrink-0" /> DELIVER TO:
                   </label>
                   {addresses.length > 0 ? (
-                    <select 
+                    <select
                       value={selectedAddressId}
                       onChange={(e) => setSelectedAddressId(e.target.value)}
                       className="w-full border border-gray-300 bg-white p-2 text-xs sm:text-sm outline-none focus:border-black cursor-pointer"
@@ -508,6 +512,10 @@ export default function ProductPage() {
                       No address found. <Link href="/profile" className="text-black border-b border-black font-semibold">Add one</Link> before buying.
                     </div>
                   )}
+                </div>
+              ) : (
+                <div className="mb-5 md:mb-6 bg-[#f9f9f9] p-3 sm:p-4 border border-gray-200 rounded w-full">
+                  <GuestCheckoutForm guestInfo={guestInfo} onChange={setGuestInfo} />
                 </div>
               )}
 
@@ -547,10 +555,10 @@ export default function ProductPage() {
     {/* PAY NOW BUTTON */}
     <button 
       onClick={handleBuyNow}
-      disabled={isProcessing || (!selectedAddressId && token)}
+      disabled={isProcessing || (token ? !selectedAddressId : !isGuestInfoComplete(guestInfo))}
       className={`flex-1 h-14 border border-black flex items-center justify-center gap-3 transition-all duration-200 ${
-        isProcessing || (!selectedAddressId && token) 
-          ? 'bg-gray-100 text-gray-400 border-gray-300 cursor-not-allowed' 
+        isProcessing || (token ? !selectedAddressId : !isGuestInfoComplete(guestInfo))
+          ? 'bg-gray-100 text-gray-400 border-gray-300 cursor-not-allowed'
           : 'bg-white text-black hover:bg-black hover:text-white'
       }`}
     >
@@ -563,10 +571,10 @@ export default function ProductPage() {
     {/* COD BUTTON */}
     <button 
       onClick={handleCODCheckout}
-      disabled={isProcessing || (!selectedAddressId && token)}
+      disabled={isProcessing || (token ? !selectedAddressId : !isGuestInfoComplete(guestInfo))}
       className={`flex-1 h-14 border border-black flex items-center justify-center gap-3 transition-all duration-200 ${
-        isProcessing || (!selectedAddressId && token) 
-          ? 'bg-gray-100 text-gray-400 border-gray-300 cursor-not-allowed' 
+        isProcessing || (token ? !selectedAddressId : !isGuestInfoComplete(guestInfo))
+          ? 'bg-gray-100 text-gray-400 border-gray-300 cursor-not-allowed'
           : 'bg-black text-white hover:bg-white hover:text-black'
       }`}
     >

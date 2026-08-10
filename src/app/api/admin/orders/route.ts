@@ -50,6 +50,17 @@ export async function GET(req: NextRequest) {
       [...params, limit, skip]
     );
 
+    // Guest order ho to userId/addressId null hote hain - tab guest* columns se fallback lein
+    for (const order of orders) {
+      order.userName = order.userName || order.guestName;
+      order.userPhone = order.userPhone || order.guestPhone;
+      order.line1 = order.line1 || order.guestAddressLine1;
+      order.line2 = order.line2 || order.guestAddressLine2;
+      order.city = order.city || order.guestCity;
+      order.state = order.state || order.guestState;
+      order.pincode = order.pincode || order.guestPincode;
+    }
+
     // Order items load karo
     for (const order of orders) {
       const [items]: any = await db.query(
