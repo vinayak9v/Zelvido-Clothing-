@@ -114,11 +114,12 @@ export default function FeaturedProducts() {
                   <div key={product.id} className="flex flex-col group">
                     {/* Gray Image Container */}
                    {/* Gray Image Container */}
-<div className="bg-[#f7f7f7] relative w-full h-64 sm:h-72 md:h-80 mb-4 overflow-hidden transition-colors duration-300 hover:bg-[#ececec]">
+{/* Gray Image Container */}
+<div className="bg-[#f7f7f7] relative w-full aspect-square mb-4 overflow-hidden transition-colors duration-300 hover:bg-[#ececec]">
 
   {/* Category Name Badge */}
   {product.categoryName && (
-    <div className="absolute top-3 left-3 md:top-4 md:left-4 bg-black text-[#ffb84d] text-[9px] md:text-[10px] font-bold px-2 py-1 uppercase tracking-wider z-20 pointer-events-none">
+    <div className="absolute top-2 left-2 md:top-4 md:left-4 bg-black text-[#ffb84d] text-[9px] md:text-[10px] font-bold px-2 py-1 uppercase tracking-wider z-20 pointer-events-none">
       {product.categoryName}
     </div>
   )}
@@ -130,6 +131,7 @@ export default function FeaturedProducts() {
       alt={product.name}
       fill
       quality={70}
+      // UPDATE: Removed padding (p-3) and used object-cover
       className="object-cover transition-all duration-700 ease-in-out group-hover:opacity-0 group-hover:scale-105 z-10"
       sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
       priority={isAboveFold}
@@ -139,6 +141,7 @@ export default function FeaturedProducts() {
       alt={`${product.name} alternate view`}
       fill
       quality={70}
+      // UPDATE: Removed padding (p-3) and used object-cover
       className="object-cover transition-all duration-700 ease-in-out opacity-0 group-hover:opacity-100 group-hover:scale-105 absolute inset-0 z-0"
       sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
     />
