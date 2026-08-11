@@ -11,41 +11,29 @@ import toast from 'react-hot-toast'; // Optional
 export default function FeaturedProducts() {
   const [products, setProducts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  
-  // Pagination States
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [isPaginating, setIsPaginating] = useState(false);
-  
+
   const dispatch = useDispatch();
 
   useEffect(() => {
     const fetchFeaturedProducts = async () => {
-      // Agar pehli baar load ho raha hai toh main loader dikhayein
-      if (page === 1) setIsLoading(true);
-      // Agar page change ho raha hai toh chhota loader dikhayein
-      else setIsPaginating(true);
+      setIsLoading(true);
 
       try {
-        const response = await fetch(`/api/products?page=${page}&limit=8&sort=newest`);
+        const response = await fetch(`/api/products?page=1&limit=8&sort=newest`);
         const result = await response.json();
 
         if (result.success && result.data && result.data.data) {
           setProducts(result.data.data);
-
-          const totalItems = result.data.meta?.total ?? 0;
-          setTotalPages(Math.max(1, Math.ceil(totalItems / 8)));
         }
       } catch (error) {
         console.error('Error fetching featured products:', error);
       } finally {
         setIsLoading(false);
-        setIsPaginating(false);
       }
     };
 
     fetchFeaturedProducts();
-  }, [page]); // Jab bhi 'page' change hoga, yeh effect dobara run hoga
+  }, []);
 
   const handleAddToCart = (e, product, primaryImage) => {
     e.preventDefault();
@@ -60,14 +48,6 @@ export default function FeaturedProducts() {
 
     dispatch(addToCart(cartItem));
     toast.success(`${product.name} added to cart!`);
-  };
-
-  const handleNextPage = () => {
-    if (page < totalPages) setPage(prev => prev + 1);
-  };
-
-  const handlePrevPage = () => {
-    if (page > 1) setPage(prev => prev - 1);
   };
 
   return (
@@ -102,7 +82,7 @@ export default function FeaturedProducts() {
         ) : (
           <>
             {/* Products Grid */}
-            <div className={`grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 md:gap-8 transition-opacity duration-300 ${isPaginating ? 'opacity-50' : 'opacity-100'}`}>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 md:gap-8">
               {products.map((product, index) => {
                 const img0 = product.images?.[0];
                 const img1 = product.images?.[1];
@@ -191,28 +171,15 @@ export default function FeaturedProducts() {
               })}
             </div>
 
-            {/* Pagination Controls */}
-            {totalPages > 1 && (
-              <div className="flex justify-center items-center gap-4 mt-12">
-                <button 
-                  onClick={handlePrevPage} 
-                  disabled={page === 1 || isPaginating}
-                  className="px-4 py-2 md:px-6 md:py-3 bg-[#f7f7f7] hover:bg-[#ececec] text-black text-[10px] md:text-xs font-bold uppercase tracking-widest disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-                >
-                  Previous
-                </button>
-                <span className="text-xs md:text-sm font-bold text-gray-500 uppercase tracking-widest">
-                  Page {page} of {totalPages}
-                </span>
-                <button 
-                  onClick={handleNextPage} 
-                  disabled={page === totalPages || isPaginating}
-                  className="px-4 py-2 md:px-6 md:py-3 bg-black hover:bg-gray-800 text-white text-[10px] md:text-xs font-bold uppercase tracking-widest disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-                >
-                  {isPaginating ? <Loader2 className="animate-spin w-4 h-4 mx-2" /> : 'Next'}
-                </button>
-              </div>
-            )}
+            {/* View All Button */}
+            <div className="flex justify-center mt-12">
+              <Link
+                href="/shop"
+                className="px-8 py-3 md:px-10 md:py-4 bg-black hover:bg-gray-800 text-white text-[10px] md:text-xs font-bold uppercase tracking-widest transition-all flex items-center gap-2"
+              >
+                View All <ChevronRight size={16} strokeWidth={2.5} />
+              </Link>
+            </div>
           </>
         )}
       </div>

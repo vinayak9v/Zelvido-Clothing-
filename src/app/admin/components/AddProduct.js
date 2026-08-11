@@ -1,8 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { 
-  Plus, X, Bold, Italic, Underline, List, Link as LinkIcon, Loader2, Trash2, Edit, ArrowLeft
+import {
+  Plus, X, Bold, Italic, Underline, List, Link as LinkIcon, Loader2, Trash2, Edit, ArrowLeft, ChevronLeft, ChevronRight
 } from 'lucide-react';
 import Image from 'next/image';
+
+const PRODUCTS_PER_PAGE = 10;
 
 export default function ProductManagement() {
   const fileInputRef = useRef(null);
@@ -11,6 +13,10 @@ export default function ProductManagement() {
   const [view, setView] = useState('list'); // 'list' | 'form'
   const [products, setProducts] = useState([]);
   const [isLoadingList, setIsLoadingList] = useState(true);
+
+  // --- LIST PAGINATION ---
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
   // --- FORM STATE ---
   const [editId, setEditId] = useState(null);
@@ -36,14 +42,15 @@ export default function ProductManagement() {
   const [uploadProgress, setUploadProgress] = useState('');
 
   // --- FETCH PRODUCTS (List) ---
-  const fetchProducts = async () => {
+  const fetchProducts = async (pageToLoad = page) => {
     setIsLoadingList(true);
     try {
-      const response = await fetch('/api/admin/products');
+      const response = await fetch(`/api/admin/products?page=${pageToLoad}&limit=${PRODUCTS_PER_PAGE}`);
       if (response.ok) {
         const result = await response.json();
         if (result.success && result.data && result.data.data) {
           setProducts(result.data.data);
+          setTotalPages(result.data.meta?.totalPages || 1);
         } else if (result.success && Array.isArray(result.data)) {
           setProducts(result.data);
         }
@@ -74,9 +81,12 @@ export default function ProductManagement() {
   };
 
   useEffect(() => {
-    fetchProducts();
     fetchCategories();
   }, []);
+
+  useEffect(() => {
+    fetchProducts(page);
+  }, [page]);
 
   // --- DELETE PRODUCT ---
   const handleDeleteProduct = async (id) => {
@@ -326,6 +336,27 @@ export default function ProductManagement() {
               </tbody>
             </table>
           )}
+
+          {/* Pagination */}
+          <div className="flex items-center justify-between px-4 py-3 border-t border-gray-200">
+            <p className="text-xs text-gray-500">Page {page} of {totalPages}</p>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={page === 1 || isLoadingList}
+                className="p-1.5 rounded border border-gray-300 text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <button
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                disabled={page === totalPages || isLoadingList}
+                className="p-1.5 rounded border border-gray-300 text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     );

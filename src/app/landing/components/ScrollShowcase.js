@@ -202,9 +202,9 @@ export default function ScrollShowcase() {
       </section>
 
       {/* Footer Outro */}
-      <section className="h-[40vh] md:h-[50vh] flex items-center justify-center border-t border-zinc-900 px-4 text-center">
+      {/* <section className="h-[40vh] md:h-[50vh] flex items-center justify-center border-t border-zinc-900 px-4 text-center">
          <h2 className="text-xl md:text-2xl font-black tracking-widest text-zinc-600 uppercase">End of Sequence</h2>
-      </section>
+      </section> */}
 
     </div>
   );

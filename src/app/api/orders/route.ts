@@ -1,10 +1,12 @@
 import { NextRequest } from "next/server";
 import db from "../../../lib/db";
-import { ok, fail } from "../../../lib/utils";
+import { ok, fail, parsePagination, paginated } from "../../../lib/utils";
 
-// GET /api/admin/orders
+// GET /api/admin/orders?page=1&limit=10
 export async function GET(req: NextRequest) {
   try {
+    const { page, limit, skip } = parsePagination(req.url);
+
     const [orders]: any = await db.query(
       `
       SELECT
@@ -50,10 +52,16 @@ export async function GET(req: NextRequest) {
       WHERE o.status = 'CONFIRMED'
 
       ORDER BY o.createdAt DESC
-      `
+      LIMIT ? OFFSET ?
+      `,
+      [limit, skip]
     );
 
-    for (const order of orders) {
+    // Order items ko batch mein load karo (N+1 se bachne ke liye)
+    const orderIds = orders.map((o: any) => o.id);
+    const itemsByOrder = new Map<number, any[]>();
+
+    if (orderIds.length > 0) {
       const [items]: any = await db.query(
         `
         SELECT
@@ -82,10 +90,19 @@ export async function GET(req: NextRequest) {
         LEFT JOIN product p
           ON p.id = oi.productId
 
-        WHERE oi.orderId = ?
+        WHERE oi.orderId IN (?)
         `,
-        [order.id]
+        [orderIds]
       );
+
+      for (const item of items) {
+        if (!itemsByOrder.has(item.orderId)) itemsByOrder.set(item.orderId, []);
+        itemsByOrder.get(item.orderId)!.push(item);
+      }
+    }
+
+    for (const order of orders) {
+      const items = itemsByOrder.get(order.id) || [];
 
       // Guest order ho to userId/addressId null hote hain - tab guest* columns se fallback lein
       order.customer = {
@@ -145,10 +162,14 @@ export async function GET(req: NextRequest) {
       delete order.guestPincode;
     }
 
-    return ok({
-      totalOrders: orders.length,
-      orders,
-    });
+    const [countRows]: any = await db.query(
+      `SELECT COUNT(*) AS total FROM orders o WHERE o.status = 'CONFIRMED'`
+    );
+    const total = countRows[0].total;
+
+    return ok(
+      paginated(orders, total, page, limit)
+    );
 
   } catch (error: any) {
     return fail(error.message);

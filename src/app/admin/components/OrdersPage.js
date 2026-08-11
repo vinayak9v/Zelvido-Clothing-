@@ -1,11 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Filter, Eye, Trash2, ChevronDown, ChevronUp, MapPin, Package, Loader2 } from 'lucide-react';
+import { Search, Filter, Eye, Trash2, ChevronDown, ChevronUp, MapPin, Package, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
+
+const ORDERS_PER_PAGE = 10;
 
 function OrdersPage() {
   const [orders, setOrders] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [expandedOrderId, setExpandedOrderId] = useState(null);
-  
+
+  // Pagination
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+
   // State to track which order is currently being updated via API
   const [updatingStatusId, setUpdatingStatusId] = useState(null);
 
@@ -14,25 +20,21 @@ function OrdersPage() {
     const fetchOrders = async () => {
       try {
         setIsLoading(true);
-        
-        // Agar API endpoint alag hai (jaise /api/admin/orders), toh yahan change kar lena
-        const response = await fetch('/api/orders', {
+
+        const response = await fetch(`/api/orders?page=${page}&limit=${ORDERS_PER_PAGE}`, {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
-            // Agar token chahiye toh ise uncomment kar lena:
-            // 'Authorization': `Bearer ${localStorage.getItem('token')}` 
           }
         });
-        
+
         const json = await response.json();
 
         if (response.ok && json.success) {
-          // JSON structure ke hisaab se array set karo
-          setOrders(json.data.orders || json.data || []);
+          setOrders(json.data.data || []);
+          setTotalPages(json.data.meta?.totalPages || 1);
         } else {
           console.error("Failed to fetch orders:", json.message);
-          // Optional: aap yahan error state set karke UI me dikha sakte hain
         }
       } catch (error) {
         console.error("Error loading live orders:", error);
@@ -42,7 +44,7 @@ function OrdersPage() {
     };
 
     fetchOrders();
-  }, []);
+  }, [page]);
 
   // --- LIVE API CALL TO UPDATE STATUS ---
   const updateOrderStatus = async (orderId, newStatus) => {
@@ -307,6 +309,27 @@ function OrdersPage() {
               )}
             </tbody>
           </table>
+        </div>
+
+        {/* Pagination */}
+        <div className="flex items-center justify-between px-6 py-4 border-t border-gray-200">
+          <p className="text-xs text-gray-500">Page {page} of {totalPages}</p>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={page === 1 || isLoading}
+              className="p-1.5 rounded border border-gray-300 text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <ChevronLeft size={16} />
+            </button>
+            <button
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              disabled={page === totalPages || isLoading}
+              className="p-1.5 rounded border border-gray-300 text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <ChevronRight size={16} />
+            </button>
+          </div>
         </div>
       </div>
     </div>
