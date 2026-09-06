@@ -9,8 +9,8 @@ export default function TermsAndConditions() {
     <Navbar/>
      <div className="min-h-screen bg-black text-gray-200 font-sans leading-relaxed selection:bg-white selection:text-black">
       <Head>
-        <title>Terms & Conditions | Viazo</title>
-        <meta name="description" content="Terms and Conditions for Viazo" />
+        <title>Terms & Conditions | Zelvido</title>
+        <meta name="description" content="Terms and Conditions for Zelvido" />
       </Head>
 
       <main className="max-w-4xl mx-auto px-6 py-16 md:py-24">
@@ -22,14 +22,14 @@ export default function TermsAndConditions() {
         <div className="space-y-10">
           <section>
             <p className="text-lg">
-              Welcome to <strong>Viazo</strong>. By accessing or using our website, you agree to be bound by these Terms & Conditions. Please read them carefully before making any purchase or using our services.
+              Welcome to <strong>Zelvido</strong>. By accessing or using our website, you agree to be bound by these Terms & Conditions. Please read them carefully before making any purchase or using our services.
             </p>
           </section>
 
           <section>
             <h2 className="text-2xl font-bold text-white mb-4">1. General Overview</h2>
             <p>
-              This website is operated by Viazo. Throughout the site, the terms &quot;we&quot;, &quot;us&quot; and &quot;our&quot; refer to Viazo. We offer this website, including all information, tools, and services available to you, the user, conditioned upon your acceptance of all terms, conditions, policies, and notices stated here.
+              This website is operated by Zelvido. Throughout the site, the terms &quot;we&quot;, &quot;us&quot; and &quot;our&quot; refer to Zelvido. We offer this website, including all information, tools, and services available to you, the user, conditioned upon your acceptance of all terms, conditions, policies, and notices stated here.
             </p>
           </section>
 
@@ -68,8 +68,8 @@ export default function TermsAndConditions() {
             <h2 className="text-2xl font-bold text-white mb-6">6. Contact Information</h2>
             <p className="mb-4">Questions about the Terms & Conditions should be sent to us using the details below:</p>
             <div className="space-y-2 text-gray-300">
-              <p><strong className="text-white">Viazo Support</strong></p>
-              <p><strong className="text-white">Email:</strong> <a href="mailto:Viazocare@gmail.com" className="hover:text-white transition-colors">Viazocare@gmail.com</a></p>
+              <p><strong className="text-white">Zelvido Support</strong></p>
+              <p><strong className="text-white">Email:</strong> <a href="mailto:Zelvidocare@gmail.com" className="hover:text-white transition-colors">Zelvidocare@gmail.com</a></p>
               <p><strong className="text-white">Phone:</strong> <a href="tel:+918269203038" className="hover:text-white transition-colors">+91 82692 03038</a></p>
             </div>
           </section>

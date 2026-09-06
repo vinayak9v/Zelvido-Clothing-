@@ -1,7 +1,17 @@
 "use client";
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
+
+const DEFAULT_ROW_1 = [
+  "/at/v1.png", "/at/v2.png", "/at/v3.png", "/at/v4.png",
+  "/at/v5.png", "/at/v6.png", "/at/v7.png", "/at/v8.png",
+];
+
+const DEFAULT_ROW_2 = [
+  "/at/v9.png", "/at/v10.png", "/at/v11.png", "/at/v12.png",
+  "/at/v13.png", "/at/v14.png", "/at/v15.png", "/at/v16.png", "/at/v17.png",
+];
 
 const MarqueeSection = () => {
   // Container ref for GSAP context
@@ -10,15 +20,23 @@ const MarqueeSection = () => {
   const row1Ref = useRef(null);
   const row2Ref = useRef(null);
 
-  const imagesRow1 = [
-    "/at/v1.png", "/at/v2.png", "/at/v3.png", "/at/v4.png",
-    "/at/v5.png", "/at/v6.png", "/at/v7.png", "/at/v8.png",
-  ];
+  // Admin se upload ki gayi images fetch hone tak / na hone par default images dikhte hain
+  const [imagesRow1, setImagesRow1] = useState(DEFAULT_ROW_1);
+  const [imagesRow2, setImagesRow2] = useState(DEFAULT_ROW_2);
 
-  const imagesRow2 = [
-    "/at/v9.png", "/at/v10.png", "/at/v11.png", "/at/v12.png",
-    "/at/v13.png", "/at/v14.png", "/at/v15.png", "/at/v16.png","/at/v17.png",
-  ];
+  useEffect(() => {
+    fetch("/api/trending")
+      .then((res) => res.json())
+      .then((result) => {
+        const urls = result?.data?.map((img) => img.imageUrl) || [];
+        if (urls.length === 0) return;
+
+        const mid = Math.ceil(urls.length / 2);
+        setImagesRow1(urls.slice(0, mid));
+        setImagesRow2(urls.slice(mid));
+      })
+      .catch((error) => console.error("Failed to fetch trending images", error));
+  }, []);
 
   useEffect(() => {
     // gsap.context helps clean up animations when component unmounts

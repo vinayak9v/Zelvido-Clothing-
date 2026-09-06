@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import db from "../../../lib/db";
 import { ok, fail, getOptionalUser } from "../../../lib/utils";
+import { priceItems } from "../../../lib/pricing";
 
 export async function POST(req: NextRequest) {
   let connection: any;
@@ -58,12 +59,12 @@ export async function POST(req: NextRequest) {
       };
     }
 
-    // Total Calculate
-    let total = 0;
-
-    for (const item of items) {
-      total += Number(item.price) * Number(item.quantity);
+    // Total Calculate (DB product price se, client se bheja price kabhi trust nahi karna)
+    const priced = await priceItems(items);
+    if ("error" in priced) {
+      return fail(priced.error);
     }
+    const { total, items: pricedItems } = priced;
 
     connection = await db.getConnection();
 
@@ -114,7 +115,7 @@ export async function POST(req: NextRequest) {
     const orderId = orderResult.insertId;
 
     // Insert Order Items
-    for (const item of items) {
+    for (const item of pricedItems) {
       await connection.query(
         `
         INSERT INTO orderitem
@@ -133,8 +134,8 @@ export async function POST(req: NextRequest) {
           item.productId,
           item.quantity,
           item.price,
-          item.size || null,
-          item.color || null,
+          item.size,
+          item.color,
         ]
       );
     }

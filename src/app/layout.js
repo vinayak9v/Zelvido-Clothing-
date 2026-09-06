@@ -25,43 +25,43 @@ export const viewport = {
 // Complete SEO & Metadata Configuration
 export const metadata = {
   title: {
-    default: "Viazo | Premium Sneakers & Streetwear",
-    template: "%s | Viazo" // Ye baaki pages par kaam aayega jaise "Shop | Viazo"
+    default: "Zelvido | Premium Streetwear & Clothing",
+    template: "%s | Zelvido" // Ye baaki pages par kaam aayega jaise "Shop | Zelvido"
   },
-  description: "Viazo is a lifestyle brand crafted for those who move with confidence and express themselves fearlessly. Explore our premium collection of sneakers.",
-  keywords: ["sneakers", "premium shoes", "streetwear", "Viazo", "running shoes", "lifestyle sneakers", "buy sneakers online"],
-  authors: [{ name: "Viazo Team" }],
-  creator: "Viazo",
-  
+  description: "Zelvido is a lifestyle clothing brand crafted for those who move with confidence and express themselves fearlessly. Explore our premium collection of streetwear apparel.",
+  keywords: ["streetwear", "clothing brand", "oversized t-shirts", "sweatpants", "Zelvido", "premium clothing", "buy clothing online"],
+  authors: [{ name: "Zelvido Team" }],
+  creator: "Zelvido",
+
   // Open Graph (For Facebook, WhatsApp, LinkedIn link previews)
   openGraph: {
     type: "website",
     locale: "en_IN", // Indian English locale
-    url: "https://www.viazo.com", // Apni actual domain yahan dalein
-    title: "Viazo | Move Bold. Live Fearless.",
-    description: "Step into premium comfort with Viazo. Explore our exclusive sneaker collections today.",
-    siteName: "Viazo",
+    url: "https://www.zelvido.com", // Apni actual domain yahan dalein
+    title: "Zelvido | Move Bold. Live Fearless.",
+    description: "Step into premium comfort with Zelvido. Explore our exclusive clothing collections today.",
+    siteName: "Zelvido",
     images: [
       {
         url: "/og-image.jpg", // Public folder mein ek 1200x630 ki image daal dein
         width: 1200,
         height: 630,
-        alt: "Viazo Premium Sneakers",
+        alt: "Zelvido Premium Clothing",
       },
     ],
   },
-  
+
   // Twitter Card (For Twitter/X link previews)
   twitter: {
     card: "summary_large_image",
-    title: "Viazo | Premium Sneakers",
-    description: "Move Bold. Live Fearless. Explore the new collection by Viazo.",
+    title: "Zelvido | Premium Streetwear",
+    description: "Move Bold. Live Fearless. Explore the new collection by Zelvido.",
     images: ["/og-image.jpg"],
   },
-  
+
   // Apple Web App styling
   appleWebApp: {
-    title: "Viazo",
+    title: "Zelvido",
     statusBarStyle: "black-translucent",
   },
 };

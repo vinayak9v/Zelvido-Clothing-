@@ -1,16 +1,18 @@
 'use client';
 
 import { useState } from 'react';
-import { 
-  LayoutDashboard, ShoppingCart, Box, Users, Star, Tag, BarChart2, 
-  Settings, Truck, CreditCard, Bell, Search, Menu, Plus, X, 
-  Bold, Italic, Underline, List, Link as LinkIcon, Headphones
+import {
+  LayoutDashboard, ShoppingCart, Box, Users, Star, Tag, BarChart2,
+  Settings, Truck, CreditCard, Bell, Search, Menu, Plus, X,
+  Bold, Italic, Underline, List, Link as LinkIcon, Headphones, Image as ImageIcon, Images
 } from 'lucide-react';
 import AddProduct from '../components/AddProduct';
 import CategoriesPage from '../components/CategoriesPage';
 import ProductsPage from '../components/ProductsPage';
 import OrdersPage from '../components/OrdersPage';
 import Customers from '../components/Customers';
+import TrendingPage from '../components/TrendingPage';
+import HeroPage from '../components/HeroPage';
 
 // ============================================================================
 // 1. MAIN DASHBOARD LAYOUT COMPONENT
@@ -28,6 +30,8 @@ export default function AdminDashboard() {
     { name: 'Orders', icon: ShoppingCart },
     { name: 'Products', icon: Box }, // Products has a submenu
     { name: 'Customers', icon: Users },
+    { name: 'Trending', icon: ImageIcon },
+    { name: 'Hero Banner', icon: Images },
     // { name: 'Reviews', icon: Star },
     // { name: 'Coupons', icon: Tag },
     // { name: 'Reports', icon: BarChart2 },
@@ -57,6 +61,10 @@ export default function AdminDashboard() {
         return <ProductsPage />;
         case 'Customers':
         return <Customers />;
+      case 'Trending':
+        return <TrendingPage />;
+      case 'Hero Banner':
+        return <HeroPage />;
       // Add more cases here as you build new components...
       default:
         return <PlaceholderPage pageName={activePage} />;
@@ -73,7 +81,7 @@ export default function AdminDashboard() {
           <div className="w-8 h-8 bg-white flex items-center justify-center rounded">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="black" strokeWidth="2"><path d="M2 2L12 22L22 2H16L12 12L8 2H2Z" fill="black" /></svg>
           </div>
-          <span className="text-xl font-bold tracking-wide">Viazo</span>
+          <span className="text-xl font-bold tracking-wide">Zelvido</span>
         </div>
 
         {/* Menu Links */}

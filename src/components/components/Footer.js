@@ -16,11 +16,11 @@ export default function Footer() {
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-white">
                 <path d="M2 2L12 22L22 2H16L12 12L8 2H2Z" fill="white" />
               </svg>
-              <span className="text-2xl font-bold tracking-wide">Viazo</span>
+              <span className="text-2xl font-bold tracking-wide">Zelvido</span>
             </div>
             
             <p className="text-gray-400 text-[13px] leading-relaxed mb-8 max-w-sm">
-              Viazo is a lifestyle brand crafted for those who move with confidence and express themselves fearlessly.
+              Zelvido is a lifestyle brand crafted for those who move with confidence and express themselves fearlessly.
             </p>
             
             {/* Social Icons (Replaced with direct SVGs) */}
@@ -97,9 +97,9 @@ export default function Footer() {
           <div>
             <h4 className="text-sm font-bold uppercase tracking-wider mb-6">Contact Us</h4>
             <ul className="flex flex-col gap-3 text-[13px] text-gray-400 mb-8">
-              <li><span className="text-white">Email:</span> Viazocare@gmail.com</li>
+              <li><span className="text-white">Email:</span> Zelvidocare@gmail.com</li>
               <li><span className="text-white">Phone:</span> +91 8269203038</li>
-              <li><span className="text-white">Address:</span> Viazo HQ, India</li>
+              <li><span className="text-white">Address:</span> Zelvido HQ, India</li>
             </ul> 
 
             {/* Payment Method Badges (Built with Tailwind) */}
@@ -131,7 +131,7 @@ export default function Footer() {
 
         {/* Bottom Section: Copyright & Links */}
         <div className="pt-6 border-t border-zinc-800 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-gray-500">
-          <p>© 2026 Viazo. All rights reserved.</p>
+          <p>© 2026 Zelvido. All rights reserved.</p>
           <div className="flex items-center gap-6">
             <Link href="/terms" className="hover:text-white transition-colors">Terms & Conditions</Link>
             <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>

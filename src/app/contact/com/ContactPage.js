@@ -58,9 +58,9 @@ export default function ContactPage() {
               <div>
                 <h4 className="text-sm font-bold text-black uppercase tracking-wide mb-1">Our Headquarters</h4>
                 <p className="text-sm text-gray-600 leading-relaxed">
-                  123 Viazo Street, Sneaker District<br />
-                  New York, NY 10001<br />
-                  United States
+                  409 Agrawal Compound, Industrial Area<br />
+                  Indore – 452010, Madhya Pradesh<br />
+                  India
                 </p>
               </div>
             </div>
@@ -72,8 +72,8 @@ export default function ContactPage() {
               </div>
               <div>
                 <h4 className="text-sm font-bold text-black uppercase tracking-wide mb-1">Email Us</h4>
-                <p className="text-sm text-gray-600">support@viazo.com</p>
-                <p className="text-sm text-gray-600">partnerships@viazo.com</p>
+                <p className="text-sm text-gray-600">support@zelvido.com</p>
+                <p className="text-sm text-gray-600">partnerships@zelvido.com</p>
               </div>
             </div>
 

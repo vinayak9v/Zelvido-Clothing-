@@ -9,8 +9,8 @@ export default function ShippingDeliveryPolicy() {
     <Navbar/>
       <div className="min-h-screen bg-black text-gray-200 font-sans leading-relaxed selection:bg-white selection:text-black">
       <Head>
-        <title>Shipping & Delivery Policy | Viazo</title>
-        <meta name="description" content="Shipping and Delivery Policy for Viazo" />
+        <title>Shipping & Delivery Policy | Zelvido</title>
+        <meta name="description" content="Shipping and Delivery Policy for Zelvido" />
       </Head>
 
       <main className="max-w-4xl mx-auto px-6 py-16 md:py-24">
@@ -22,7 +22,7 @@ export default function ShippingDeliveryPolicy() {
         <div className="space-y-10">
           <section>
             <p className="text-lg">
-              At <strong>Viazo</strong>, we are committed to delivering your orders as quickly and safely as possible. This Shipping & Delivery Policy outlines our processing times, shipping costs, and delivery expectations.
+              At <strong>Zelvido</strong>, we are committed to delivering your orders as quickly and safely as possible. This Shipping & Delivery Policy outlines our processing times, shipping costs, and delivery expectations.
             </p>
           </section>
 
@@ -71,7 +71,7 @@ export default function ShippingDeliveryPolicy() {
           <section>
             <h2 className="text-2xl font-bold text-white mb-4">5. Incomplete or Incorrect Addresses</h2>
             <p>
-              Viazo is not responsible for orders shipped to incorrect or invalid addresses provided by the customer. If a package is returned to us due to an incorrect or incomplete address, we will contact you for a correction, and additional shipping charges may apply for the re-dispatch.
+              Zelvido is not responsible for orders shipped to incorrect or invalid addresses provided by the customer. If a package is returned to us due to an incorrect or incomplete address, we will contact you for a correction, and additional shipping charges may apply for the re-dispatch.
             </p>
           </section>
 
@@ -81,8 +81,8 @@ export default function ShippingDeliveryPolicy() {
               If you haven&apos;t received your order within the estimated delivery time, or if you have any other questions regarding shipping, please contact us with your name and order number:
             </p>
             <div className="space-y-2 text-gray-300">
-              <p><strong className="text-white">Viazo Support</strong></p>
-              <p><strong className="text-white">Email:</strong> <a href="mailto:Viazocare@gmail.com" className="hover:text-white transition-colors">Viazocare@gmail.com</a></p>
+              <p><strong className="text-white">Zelvido Support</strong></p>
+              <p><strong className="text-white">Email:</strong> <a href="mailto:Zelvidocare@gmail.com" className="hover:text-white transition-colors">Zelvidocare@gmail.com</a></p>
               <p><strong className="text-white">Phone:</strong> <a href="tel:+918269203038" className="hover:text-white transition-colors">+91 82692 03038</a></p>
             </div>
           </section>

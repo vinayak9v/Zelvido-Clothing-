@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import db from "../../../../lib/db";
 import { ok, fail, getOptionalUser } from "../../../../lib/utils";
+import { priceItems } from "../../../../lib/pricing";
 
 export async function POST(req: NextRequest) {
   let connection: any;
@@ -72,11 +73,12 @@ export async function POST(req: NextRequest) {
       customerPhone = guestFields.phone;
     }
 
-    // 4. Total Calculate (Directly from items array)
-    let total = 0;
-    for (const item of items) {
-      total += Number(item.price) * Number(item.quantity);
+    // 4. Total Calculate (DB product price se, client se bheja price kabhi trust nahi karna)
+    const priced = await priceItems(items);
+    if ("error" in priced) {
+      return fail(priced.error);
     }
+    const { total, items: pricedItems } = priced;
 
     // 5. Database Connection & Transaction Start
     connection = await db.getConnection();
@@ -127,7 +129,7 @@ export async function POST(req: NextRequest) {
     const orderId = orderResult.insertId;
 
     // 7. Insert Order Items into 'orderitem' table
-    for (const item of items) {
+    for (const item of pricedItems) {
       await connection.query(
         `
         INSERT INTO orderitem
@@ -139,8 +141,8 @@ export async function POST(req: NextRequest) {
           item.productId,
           item.quantity,
           item.price,
-          item.size || null,
-          item.color || null,
+          item.size,
+          item.color,
         ]
       );
     }
@@ -154,10 +156,13 @@ export async function POST(req: NextRequest) {
         customer_id: userId ? String(userId) : `guest-${orderId}`,
         customer_phone: customerPhone || "9999999999",
         customer_name: customerName,
-        customer_email: `${customerPhone || "guest"}@viazo.in`,
+        customer_email: `${customerPhone || "guest"}@zelvido.in`,
       },
       order_meta: {
-        return_url: `${process.env.NEXT_PUBLIC_BASE_URL || "https://www.viazo.in"}/checkout/status?order_id=${merchantOrderId}`,
+        // CartPage khud hi ?order_id= param dekh kar verify-payment call karta hai (fallback for
+        // mobile browsers jahan Cashfree modal ki jagah redirect ho jaata hai) -- yeh /checkout/status
+        // par nahi jaata, wo page exist hi nahi karta.
+        return_url: `${process.env.NEXT_PUBLIC_BASE_URL || "https://www.zelvido.in"}/cart?order_id=${merchantOrderId}`,
       }
     };
 

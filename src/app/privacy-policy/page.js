@@ -10,8 +10,8 @@ export default function PrivacyPolicy() {
     <Navbar/>
      <div className="min-h-screen bg-black text-gray-200 font-sans leading-relaxed selection:bg-white selection:text-black">
       <Head>
-        <title>Privacy Policy | Viazo</title>
-        <meta name="description" content="Privacy Policy for Viazo" />
+        <title>Privacy Policy | Zelvido</title>
+        <meta name="description" content="Privacy Policy for Zelvido" />
       </Head>
 
       <main className="max-w-4xl mx-auto px-6 py-16 md:py-24">
@@ -23,7 +23,7 @@ export default function PrivacyPolicy() {
         <div className="space-y-10">
           <section>
             <p className="text-lg">
-              Welcome to <strong>Viazo</strong>. Your privacy is important to us. This Privacy Policy explains how Viazo (&quot;we&quot;, &quot;our&quot;, or &quot;us&quot;) collects, uses, stores, and protects your personal information when you visit or use our website <Link href="https://www.viazo.in" className="text-white underline hover:text-gray-300 transition-colors">https://www.viazo.in</Link>.
+              Welcome to <strong>Zelvido</strong>. Your privacy is important to us. This Privacy Policy explains how Zelvido (&quot;we&quot;, &quot;our&quot;, or &quot;us&quot;) collects, uses, stores, and protects your personal information when you visit or use our website <Link href="https://www.zelvido.in" className="text-white underline hover:text-gray-300 transition-colors">https://www.zelvido.in</Link>.
             </p>
           </section>
 
@@ -59,7 +59,7 @@ export default function PrivacyPolicy() {
 
           <section>
             <h2 className="text-2xl font-bold text-white mb-4">3. Payment Information</h2>
-            <p className="mb-2">Viazo does not store your debit card, credit card, UPI PIN, or banking credentials on its servers.</p>
+            <p className="mb-2">Zelvido does not store your debit card, credit card, UPI PIN, or banking credentials on its servers.</p>
             <p>All online payments are securely processed through trusted payment gateway providers using industry-standard encryption and security protocols.</p>
           </section>
 
@@ -123,16 +123,16 @@ export default function PrivacyPolicy() {
 
           <section>
             <h2 className="text-2xl font-bold text-white mb-4">11. Changes to this Privacy Policy</h2>
-            <p>Viazo reserves the right to modify this Privacy Policy at any time. Updated versions will be published on this page with the revised effective date.</p>
+            <p>Zelvido reserves the right to modify this Privacy Policy at any time. Updated versions will be published on this page with the revised effective date.</p>
           </section>
 
           <section className="bg-zinc-900 p-8 rounded-xl border border-zinc-800 mt-12">
             <h2 className="text-2xl font-bold text-white mb-6">12. Contact Us</h2>
             <p className="mb-4">If you have any questions regarding this Privacy Policy, please contact us:</p>
             <div className="space-y-2 text-gray-300">
-              <p><strong className="text-white">Viazo</strong></p>
-              <p><strong className="text-white">Website:</strong> <Link href="https://www.viazo.in" className="hover:text-white transition-colors">https://www.viazo.in</Link></p>
-              <p><strong className="text-white">Email:</strong> <a href="mailto:Viazocare@gmail.com" className="hover:text-white transition-colors">Viazocare@gmail.com</a></p>
+              <p><strong className="text-white">Zelvido</strong></p>
+              <p><strong className="text-white">Website:</strong> <Link href="https://www.zelvido.in" className="hover:text-white transition-colors">https://www.zelvido.in</Link></p>
+              <p><strong className="text-white">Email:</strong> <a href="mailto:Zelvidocare@gmail.com" className="hover:text-white transition-colors">Zelvidocare@gmail.com</a></p>
               <p><strong className="text-white">Phone:</strong> <a href="tel:++918269203038" className="hover:text-white transition-colors">+91 8269203038</a></p>
               <p><strong className="text-white">Business Hours:</strong> Monday to Saturday, 10:00 AM – 6:00 PM (IST)</p>
             </div>

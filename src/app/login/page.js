@@ -64,7 +64,7 @@ export default function LoginPage() {
         <div className="absolute inset-0 z-0">
           <Image
             src="/login.png" 
-            alt="Sneaker on stairs"
+            alt="Zelvido streetwear"
             fill
             className="object-cover opacity-80"
             priority
@@ -111,7 +111,7 @@ export default function LoginPage() {
       <div className="w-full md:w-1/2 flex flex-col justify-center px-8 py-12 md:px-16 lg:px-24">
         
         <div className="hidden md:flex justify-end w-full absolute top-8 right-12 text-sm">
-          <span className="text-gray-500 mr-2">New to Viazo?</span>
+          <span className="text-gray-500 mr-2">New to Zelvido?</span>
           <Link href="/signup" className="font-bold text-black border-b border-black hover:text-gray-600 hover:border-gray-600 transition-colors">
             Create an account
           </Link>
@@ -203,7 +203,7 @@ export default function LoginPage() {
 
           {/* Mobile "Create Account" Link */}
           <div className="md:hidden mt-8 text-sm text-center">
-            <span className="text-gray-500 mr-2">New to Viazo?</span>
+            <span className="text-gray-500 mr-2">New to Zelvido?</span>
             <Link href="/signup" className="font-bold text-black border-b border-black">
               Create an account
             </Link>

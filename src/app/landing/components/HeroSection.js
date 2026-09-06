@@ -7,19 +7,31 @@ import { useGSAP } from '@gsap/react';
 import { Truck, ShieldCheck, RefreshCcw, ChevronLeft, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 
-const slides = [
-  { id: 1, image: '/hero1.jpg' },
-  { id: 2, image: '/hero2.jpg' },
-  { id: 3, image: '/hero3.jpg' },
-  { id: 4, image: '/mainnn.jpg' },
+const DEFAULT_SLIDES = [
+  { id: 1, image: '/hero/hero.png' },
 ];
 
 export default function HeroSection() {
   const [activeSlide, setActiveSlide] = useState(0);
+  // Admin se upload ki gayi slides fetch hone tak / na hone par default slide dikhta hai
+  const [slides, setSlides] = useState(DEFAULT_SLIDES);
   const containerRef = useRef(null);
   const imageRef = useRef(null);
   const textContainerRef = useRef(null);
   const autoPlayRef = useRef(null);
+
+  useEffect(() => {
+    fetch('/api/hero')
+      .then((res) => res.json())
+      .then((result) => {
+        const fetched = result?.data || [];
+        if (fetched.length === 0) return;
+
+        setSlides(fetched.map((img) => ({ id: img.id, image: img.imageUrl })));
+        setActiveSlide(0);
+      })
+      .catch((error) => console.error('Failed to fetch hero images', error));
+  }, []);
 
   // Function to move to next slide
   const nextSlide = () => {
@@ -76,28 +88,38 @@ export default function HeroSection() {
 
   // 3. Advanced Smooth Scrolling Image & Subtle Text Transition
   useGSAP(() => {
+    // immediateRender: false -- so the "from" values (which hide the image) only ever
+    // get applied once the tween actually starts ticking. If GSAP's ticker never fires
+    // (rAF throttled by tab backgrounding, a slow device, etc.), the image is left at
+    // its natural CSS state -- fully visible -- instead of stuck invisible forever.
     gsap.fromTo(
       imageRef.current,
-      { 
-        opacity: 0, 
-        scale: 1.08, 
-        clipPath: 'inset(0% 0% 0% 100%)', 
+      {
+        opacity: 0,
+        scale: 1.08,
+        clipPath: 'inset(0% 0% 0% 100%)',
       },
-      { 
-        opacity: 1, 
-        scale: 1, 
-        clipPath: 'inset(0% 0% 0% 0%)', 
-        duration: 1.4, 
-        ease: 'power4.inOut' 
+      {
+        opacity: 1,
+        scale: 1,
+        clipPath: 'inset(0% 0% 0% 0%)',
+        duration: 1.4,
+        ease: 'power4.inOut',
+        immediateRender: false,
       }
     );
 
     gsap.fromTo('.animate-title-slide',
       { y: 15, opacity: 0.7 },
-      { y: 0, opacity: 1, duration: 0.8, ease: 'power2.out' }
+      { y: 0, opacity: 1, duration: 0.8, ease: 'power2.out', immediateRender: false }
     );
 
-  }, { dependencies: [activeSlide], scope: containerRef });
+    // revertOnUpdate: without this, useGSAP's deferred-cleanup path (used whenever
+    // `dependencies` is non-empty) breaks under React 19 Strict Mode's double-invoked
+    // mount effects in dev -- the tween gets created but the context it lives in ends
+    // up reverted/dead, so the image and slide title stay frozen at their `from` values
+    // (invisible) forever instead of animating in.
+  }, { dependencies: [activeSlide], scope: containerRef, revertOnUpdate: true });
 
 
   return (
@@ -111,7 +133,7 @@ export default function HeroSection() {
           <div ref={imageRef} className="absolute inset-0 w-full h-full will-change-transform">
             <Image
               src={slides[activeSlide].image}
-              alt="Viazo Sneakers"
+              alt="Zelvido Clothing"
               fill
               sizes="(max-width: 768px) 100vw, 60vw"
               quality={75}
@@ -136,7 +158,7 @@ export default function HeroSection() {
               setActiveSlide(index);
             }}>
               <span className={`text-xs font-bold tracking-wider transition-all duration-500 ${activeSlide === index ? 'text-white scale-110 font-black' : 'text-gray-600 hover:text-gray-400'}`}>
-                0{slide.id}
+                0{index + 1}
               </span>
               <div className={`w-[2px] transition-all duration-700 ease-out ${activeSlide === index ? 'h-14 bg-white' : 'h-0 bg-transparent'}`} />
             </div>
@@ -152,7 +174,7 @@ export default function HeroSection() {
             Move Bold. <br /> Live Fearless.
           </h1>
           <p className="animate-text text-gray-300 text-sm md:text-base mb-8 md:mb-10 max-w-sm leading-relaxed font-light">
-            Viazo is more than sneakers. <br className="hidden sm:block" /> It&apos;s a bold statement of who you are.
+            Zelvido is more than clothing. <br className="hidden sm:block" /> It&apos;s a bold statement of who you are.
           </p>
 
           {/* Action Buttons (Stacked on mobile, side-by-side on sm+) */}

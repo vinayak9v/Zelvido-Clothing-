@@ -82,7 +82,7 @@ export default function RegisterPage() {
         <div className="absolute inset-0 z-0">
           <Image
             src="/singup.png" // Apni image ka actual path yahan daalein
-            alt="Viazo Sneaker"
+            alt="Zelvido Clothing"
             fill
             className="object-cover opacity-60"
             priority
@@ -95,11 +95,11 @@ export default function RegisterPage() {
         {/* Text Content */}
         <div className="relative z-10 max-w-md">
           <h1 className="text-4xl md:text-5xl font-black uppercase tracking-tight leading-[1.1] mb-6">
-            CREATE YOUR <br /> VIAZO ACCOUNT
+            CREATE YOUR <br /> ZELVIDO ACCOUNT
           </h1>
           <div className="w-12 h-1 bg-white mb-6"></div>
           <p className="text-sm md:text-base text-gray-200 mb-12 font-medium">
-            Join the Viazo movement and enjoy exclusive drops, offers and much more.
+            Join the Zelvido movement and enjoy exclusive drops, offers and much more.
           </p>
 
           {/* Perks List */}
@@ -153,7 +153,7 @@ export default function RegisterPage() {
             REGISTER
           </h2>
           <p className="text-sm text-gray-500 mb-8 font-medium">
-            Create your account and start your journey with Viazo.
+            Create your account and start your journey with Zelvido.
           </p>
 
           <form onSubmit={handleRegister} className="flex flex-col gap-5">

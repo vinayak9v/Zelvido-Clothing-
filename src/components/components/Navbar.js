@@ -91,13 +91,13 @@ export default function Navbar() {
       <Link href="/" className="flex items-center gap-3 py-4">
       
         <Image 
-          src="/logo'2.jpg.jpeg"    
-          alt="Viazo Logo" 
-          width={60}          
-          height={60}        
+          src="/logo (4).png"    
+          alt="Zelvido Logo"
+          width={90}          
+          height={90}        
           className="object-contain"
         />
-        {/* <span className="text-2xl font-bold tracking-wide hidden sm:block">Viazo</span> */}
+        {/* <span className="text-2xl font-bold tracking-wide hidden sm:block">Zelvido</span> */}
       </Link>
       
 
@@ -201,7 +201,7 @@ export default function Navbar() {
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
               <input
                 type="text"
-                placeholder="Search for sneakers, boots, collections..."
+                placeholder="Search for t-shirts, hoodies, collections..."
                 autoFocus
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}

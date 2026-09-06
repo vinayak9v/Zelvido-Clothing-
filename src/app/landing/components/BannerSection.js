@@ -9,7 +9,7 @@ export default function BannerSection() {
         <Image
           // Demo Unsplash Image - Replace this with your actual downloaded image path later (e.g., '/street-banner.jpg')
           src="/banner (2).png"
-          alt="Streetwear Style Sneaker"
+          alt="Streetwear Style"
           fill
           className="object-cover object-center"
           priority
@@ -38,7 +38,7 @@ export default function BannerSection() {
         {/* Text Content */}
         <div className="relative z-10 max-w-md">
           <p className="text-[11px] font-bold tracking-[0.2em] text-gray-400 mb-5 uppercase">
-            More Than Sneakers
+            More Than Clothing
           </p>
           
           <h2 className="text-4xl md:text-5xl lg:text-[54px] font-black uppercase leading-[1.1] mb-6 tracking-tight">

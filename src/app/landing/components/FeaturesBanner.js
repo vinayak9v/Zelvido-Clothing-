@@ -18,7 +18,7 @@ export default function FeaturesBanner() {
       id: 3,
       icon: Shield,
       title: "DURABLE & RELIABLE",
-      description: "Built to last. Made for every step.",
+      description: "Built to last. Made for everyday wear.",
     },
     {
       id: 4,

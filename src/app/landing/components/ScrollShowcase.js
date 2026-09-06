@@ -104,7 +104,7 @@ export default function ScrollShowcase() {
             <div className="relative w-full max-w-[500px] h-[50vh] md:h-[600px] overflow-hidden rounded-xl">
                <Image 
                  src="/scrq.png" 
-                 alt="Gravity Defying Sneaker" 
+                 alt="Gravity Defying Style"
                  fill 
                  className="object-cover"
                />
@@ -129,12 +129,12 @@ export default function ScrollShowcase() {
           </div>
           <div className="overflow-hidden">
             <h3 className="reveal-line text-4xl sm:text-5xl md:text-6xl xl:text-7xl font-black uppercase leading-tight text-gray-400">
-              Make Sneakers.
+              Make Clothing.
             </h3>
           </div>
           <div className="overflow-hidden mt-4 md:mt-6">
             <p className="reveal-line text-lg sm:text-xl md:text-2xl text-gray-300 font-light max-w-xl mx-auto lg:mx-0">
-              Every stitch, every sole, every design is engineered to push you forward. It's not about the shoes, it's about where they take you.
+              Every stitch, every fabric, every design is engineered to push you forward. It's not about the clothes, it's about where they take you.
             </p>
           </div>
         </div>
@@ -175,7 +175,7 @@ export default function ScrollShowcase() {
           <div className="parallax-card relative w-full h-[400px] sm:h-[500px] md:h-[700px] md:mt-32 rounded-xl overflow-hidden group">
             <Image 
               src="/scrq.png" 
-              alt="Urban Grid Sneaker" 
+              alt="Urban Grid Style"
               fill 
               className="object-cover transition-transform duration-700 group-hover:scale-105"
             />
@@ -189,7 +189,7 @@ export default function ScrollShowcase() {
        <div className="parallax-card relative w-full h-[400px] sm:h-[500px] md:h-[700px] rounded-xl overflow-hidden group bg-black">
   <Image 
     src="/scras.png" 
-    alt="Aero Tech Sneaker" 
+    alt="Aero Tech Style"
     fill 
     unoptimized
     className="object-contain transition-transform duration-700 group-hover:scale-105"

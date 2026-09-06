@@ -9,8 +9,8 @@ export default function RefundCancellationPolicy() {
         <Navbar/>
         <div className="min-h-screen bg-black text-gray-200 font-sans leading-relaxed selection:bg-white selection:text-black">
       <Head>
-        <title>Refund & Cancellation Policy | Viazo</title>
-        <meta name="description" content="Refund and Cancellation Policy for Viazo" />
+        <title>Refund & Cancellation Policy | Zelvido</title>
+        <meta name="description" content="Refund and Cancellation Policy for Zelvido" />
       </Head>
 
       <main className="max-w-4xl mx-auto px-6 py-16 md:py-24">
@@ -22,7 +22,7 @@ export default function RefundCancellationPolicy() {
         <div className="space-y-10">
           <section>
             <p className="text-lg">
-              At <strong>Viazo</strong>, customer satisfaction is our top priority. If you are not entirely satisfied with your purchase, we are here to help. Please review our policy below regarding returns, refunds, and cancellations.
+              At <strong>Zelvido</strong>, customer satisfaction is our top priority. If you are not entirely satisfied with your purchase, we are here to help. Please review our policy below regarding returns, refunds, and cancellations.
             </p>
           </section>
 
@@ -74,8 +74,8 @@ export default function RefundCancellationPolicy() {
               To initiate a cancellation, return, or refund request, please reach out to us using the details below:
             </p>
             <div className="space-y-2 text-gray-300">
-              <p><strong className="text-white">Viazo Care</strong></p>
-              <p><strong className="text-white">Email:</strong> <a href="mailto:Viazocare@gmail.com" className="hover:text-white transition-colors">Viazocare@gmail.com</a></p>
+              <p><strong className="text-white">Zelvido Care</strong></p>
+              <p><strong className="text-white">Email:</strong> <a href="mailto:Zelvidocare@gmail.com" className="hover:text-white transition-colors">Zelvidocare@gmail.com</a></p>
               <p><strong className="text-white">Phone:</strong> <a href="tel:+918269203038" className="hover:text-white transition-colors">+91 82692 03038</a></p>
             </div>
           </section>

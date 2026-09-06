@@ -50,7 +50,7 @@ export default function AboutPage() {
           <div className="w-full lg:w-1/2">
             <div className="relative w-full aspect-[4/5] bg-[#f4f4f4] flex items-center justify-center overflow-hidden">
               {/* Replace the content below with your actual image */}
-              {/* <img src="/your-about-image.jpg" alt="Viazo Store" className="object-cover w-full h-full" /> */}
+              {/* <img src="/your-about-image.jpg" alt="Zelvido Store" className="object-cover w-full h-full" /> */}
               
               <div className="text-center text-gray-400 flex flex-col items-center">
                 <ImageIcon size={64} className="mb-4 opacity-50" />
@@ -65,14 +65,14 @@ export default function AboutPage() {
           {/* Right: Text Content */}
           <div className="w-full lg:w-1/2 flex flex-col justify-center">
             <h2 className="text-3xl md:text-4xl font-extrabold text-black uppercase tracking-tight mb-6">
-              Welcome to VIAZO ENTERPRISES
+              Welcome to ZELVIDO
             </h2>
             <div className="space-y-6 text-gray-600 text-sm md:text-base leading-relaxed">
               <p>
-                Founded by <strong>Yogendra Singh Rajput</strong>, VIAZO was created with a vision to provide durable and affordable footwear for every customer. We believe that good footwear is not just about fashion—it is about comfort, confidence, and long-lasting performance.
+                Founded by <strong>Yogendra Singh Rajput</strong>, ZELVIDO was created with a vision to provide durable and affordable clothing for every customer. We believe that good clothing is not just about fashion—it is about comfort, confidence, and long-lasting quality.
               </p>
               <p>
-                We specialize in manufacturing and supplying high-quality shoes designed for daily wear, work, and active lifestyles. Our focus is on combining modern designs with strong materials to ensure every pair meets customer expectations.
+                We specialize in manufacturing and supplying high-quality apparel designed for everyday wear, streetwear, and active lifestyles. Our focus is on combining modern designs with strong materials to ensure every piece meets customer expectations.
               </p>
               <p>
                 Our manufacturing unit is located in Delhi, where we maintain quality production standards and efficient manufacturing processes. Our head office and distribution center is located at:
@@ -83,7 +83,7 @@ export default function AboutPage() {
                 </span>
               </p>
               <p>
-                From manufacturing to distribution, we work with dedication to ensure timely delivery and consistent product quality across every order. As we continue to grow, our mission remains simple: To deliver reliable, stylish, and value-for-money footwear to customers across India. Thank you for being a part of the VIAZO journey.
+                From manufacturing to distribution, we work with dedication to ensure timely delivery and consistent product quality across every order. As we continue to grow, our mission remains simple: To deliver reliable, stylish, and value-for-money clothing to customers across India. Thank you for being a part of the ZELVIDO journey.
               </p>
             </div>
           </div>
@@ -127,7 +127,7 @@ export default function AboutPage() {
           Partner With Us
         </h2>
         <p className="text-gray-500 mb-10 max-w-2xl mx-auto">
-          Experience the VIAZO difference. Whether you're shopping for yourself or looking for a reliable wholesale partner, we are ready to deliver.
+          Experience the ZELVIDO difference. Whether you're shopping for yourself or looking for a reliable wholesale partner, we are ready to deliver.
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <Link 

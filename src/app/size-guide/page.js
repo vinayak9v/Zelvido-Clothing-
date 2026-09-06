@@ -9,8 +9,8 @@ export default function ReturnExchangePolicy() {
         <Navbar/>
         <div className="min-h-screen bg-black text-gray-200 font-sans leading-relaxed selection:bg-white selection:text-black">
       <Head>
-        <title>Return & Exchange Policy | Viazo</title>
-        <meta name="description" content="Return and Exchange Policy for Viazo" />
+        <title>Return & Exchange Policy | Zelvido</title>
+        <meta name="description" content="Return and Exchange Policy for Zelvido" />
       </Head>
 
       <main className="max-w-4xl mx-auto px-6 py-16 md:py-24">
@@ -22,7 +22,7 @@ export default function ReturnExchangePolicy() {
         <div className="space-y-10">
           <section>
             <p className="text-lg">
-              At <strong>Viazo</strong>, we want you to love what you ordered. If something is not right, let us know. We offer a hassle-free return and exchange process to ensure your complete satisfaction.
+              At <strong>Zelvido</strong>, we want you to love what you ordered. If something is not right, let us know. We offer a hassle-free return and exchange process to ensure your complete satisfaction.
             </p>
           </section>
 
@@ -53,7 +53,7 @@ export default function ReturnExchangePolicy() {
           <section>
             <h2 className="text-2xl font-bold text-white mb-4">3. 1-Year Warranty</h2>
             <p>
-              Viazo stands behind the quality of its products. We offer a <strong>1-Year Warranty</strong> on all products covering manufacturing defects. If you experience a structural or manufacturing issue within one year of purchase, please contact our support team with your order details and photos of the defect for a warranty claim assessment. Note that this warranty does not cover standard wear and tear or damages caused by improper care.
+              Zelvido stands behind the quality of its products. We offer a <strong>1-Year Warranty</strong> on all products covering manufacturing defects. If you experience a structural or manufacturing issue within one year of purchase, please contact our support team with your order details and photos of the defect for a warranty claim assessment. Note that this warranty does not cover standard wear and tear or damages caused by improper care.
             </p>
           </section>
 
@@ -83,8 +83,8 @@ export default function ReturnExchangePolicy() {
               If you have any questions about our return, exchange, or warranty policies, please get in touch:
             </p>
             <div className="space-y-2 text-gray-300">
-              <p><strong className="text-white">Viazo Care</strong></p>
-              <p><strong className="text-white">Email:</strong> <a href="mailto:Viazocare@gmail.com" className="hover:text-white transition-colors">Viazocare@gmail.com</a></p>
+              <p><strong className="text-white">Zelvido Care</strong></p>
+              <p><strong className="text-white">Email:</strong> <a href="mailto:Zelvidocare@gmail.com" className="hover:text-white transition-colors">Zelvidocare@gmail.com</a></p>
               <p><strong className="text-white">Phone:</strong> <a href="tel:+918269203038" className="hover:text-white transition-colors">+91 82692 03038</a></p>
             </div>
           </section>

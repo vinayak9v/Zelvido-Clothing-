@@ -16,7 +16,7 @@ export default function BrandStoryVideo() {
         playsInline
         className="absolute inset-0 w-full h-full object-cover z-0"
       >
-        <source src="/video/videoh.mp4" />
+        <source src="/video/videohh.mp4" />
         {/* Fallback image agar video load na ho */}
         Your browser does not support the video tag.
       </video>
@@ -29,7 +29,7 @@ export default function BrandStoryVideo() {
         
         {/* Small Tagline */}
         <p className="text-[10px] sm:text-xs md:text-sm font-bold tracking-[0.3em] text-gray-300 uppercase mb-4 sm:mb-6">
-          The Viazo Movement
+          The Zelvido Movement
         </p>
         
         {/* Main Heading */}
