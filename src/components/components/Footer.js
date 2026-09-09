@@ -97,8 +97,8 @@ export default function Footer() {
           <div>
             <h4 className="text-sm font-bold uppercase tracking-wider mb-6">Contact Us</h4>
             <ul className="flex flex-col gap-3 text-[13px] text-gray-400 mb-8">
-              <li><span className="text-white">Email:</span> Zelvidocare@gmail.com</li>
-              <li><span className="text-white">Phone:</span> +91 8269203038</li>
+              <li><span className="text-white">Email:</span> hello.zelvido06@gmail.com</li>
+              <li><span className="text-white">Phone:</span> +91 9340322922</li>
               <li><span className="text-white">Address:</span> Zelvido HQ, India</li>
             </ul> 
 
