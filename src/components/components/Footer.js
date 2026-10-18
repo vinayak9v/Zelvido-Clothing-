@@ -12,12 +12,15 @@ export default function Footer() {
           {/* Column 1: Brand Info & Socials */}
           <div className="pr-4">
             {/* Logo */}
-            <div className="flex items-center gap-2 mb-6">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-white">
-                <path d="M2 2L12 22L22 2H16L12 12L8 2H2Z" fill="white" />
-              </svg>
-              <span className="text-2xl font-bold tracking-wide">Zelvido</span>
-            </div>
+            <Link href="/" className="inline-flex items-center mb-6">
+              <Image
+                src="/logo (4).png"
+                alt="Zelvido Logo"
+                width={120}
+                height={120}
+                className="object-contain"
+              />
+            </Link>
             
             <p className="text-gray-400 text-[13px] leading-relaxed mb-8 max-w-sm">
               Zelvido is a lifestyle brand crafted for those who move with confidence and express themselves fearlessly.

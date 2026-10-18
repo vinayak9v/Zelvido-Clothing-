@@ -156,7 +156,7 @@ function CartContent() {
       // Try using Cashfree JS SDK Modal
       if (typeof window !== 'undefined' && window.Cashfree) {
         const cashfree = window.Cashfree({
-          mode: "production", // Sandbox testing ke liye "sandbox" karein
+          mode: process.env.NEXT_PUBLIC_CASHFREE_ENV === "PROD" ? "production" : "sandbox", // .env mein NEXT_PUBLIC_CASHFREE_ENV se control hota hai
         });
         
         cashfree.checkout({

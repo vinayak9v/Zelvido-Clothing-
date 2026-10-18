@@ -3,6 +3,7 @@
 import { NextRequest } from "next/server";
 import db from "../../../../../lib/db";
 import { ok, fail } from "../../../../../lib/utils";
+import { saveUpload, deleteUpload } from "../../../../../lib/uploads";
 
 // GET /api/admin/categories/:id
 export async function GET(
@@ -30,7 +31,7 @@ export async function GET(
   }
 }
 
-// PUT /api/admin/categories/:id
+// PUT /api/admin/categories/:id (multipart: name?, image?)
 export async function PUT(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -41,7 +42,8 @@ export async function PUT(
 
     if (isNaN(id)) return fail("Invalid ID");
 
-    const body = await req.json();
+    const formData = await req.formData();
+    const file = formData.get("image") as File | null;
 
     const [rows]: any = await db.query(
       "SELECT * FROM category WHERE id = ?",
@@ -54,11 +56,13 @@ export async function PUT(
 
     const category = rows[0];
 
-    const name = body.name?.trim() || category.name;
-    const imageUrl =
-      body.imageUrl !== undefined
-        ? body.imageUrl
-        : category.imageUrl;
+    const name = formData.get("name")?.toString().trim() || category.name;
+
+    // Nayi image aayi to save karein, warna purani hi rahegi
+    let imageUrl = category.imageUrl;
+    if (file && typeof file === "object" && file.size > 0) {
+      imageUrl = await saveUpload(file);
+    }
 
     await db.query(
       `UPDATE category
@@ -66,6 +70,11 @@ export async function PUT(
        WHERE id = ?`,
       [name, imageUrl, id]
     );
+
+    // Image badli to purani local file disk se hata dein
+    if (imageUrl !== category.imageUrl) {
+      await deleteUpload(category.imageUrl);
+    }
 
     const [updated]: any = await db.query(
       "SELECT * FROM category WHERE id = ?",
@@ -116,6 +125,8 @@ export async function DELETE(
       "DELETE FROM category WHERE id = ?",
       [id]
     );
+
+    await deleteUpload(categories[0].imageUrl);
 
     return ok({ message: "Category deleted" });
   } catch (error: any) {

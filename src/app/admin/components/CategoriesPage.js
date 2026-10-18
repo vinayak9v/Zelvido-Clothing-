@@ -100,40 +100,22 @@ export default function CategoriesPage() {
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
-  // --- SAVE HANDLER (POST / PUT & CLOUDINARY) ---
+  // --- SAVE HANDLER (POST / PUT, image server ke uploads/ folder mein jaati hai) ---
   const handleSave = async (e) => {
     e.preventDefault();
     if (!formData.name) return alert('Category name is required');
     
     setIsSaving(true);
-    let finalImageUrl = formData.imageUrl;
 
     try {
-      // 1. Upload new image to Cloudinary if selected
+      // 1. Prepare FormData (nayi image select hui ho tabhi bhejein)
+      const payload = new FormData();
+      payload.append('name', formData.name);
       if (localImage?.file) {
-        const uploadData = new FormData();
-        uploadData.append('file', localImage.file);
-        uploadData.append('upload_preset', process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET);
-
-        const uploadRes = await fetch(
-          `https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload`,
-          { method: 'POST', body: uploadData }
-        );
-        const cloudinaryData = await uploadRes.json();
-        if (cloudinaryData.secure_url) {
-          finalImageUrl = cloudinaryData.secure_url;
-        } else {
-          throw new Error('Image upload failed');
-        }
+        payload.append('image', localImage.file);
       }
 
-      // 2. Prepare payload
-      const payload = {
-        name: formData.name,
-        imageUrl: finalImageUrl
-      };
-
-      // 3. Send to Backend (POST or PUT)
+      // 2. Send to Backend (POST or PUT)
       const method = isEditing ? 'PUT' : 'POST';
       const endpoint = isEditing 
         ? `/api/admin/categories/${editingId}` 
@@ -141,8 +123,7 @@ export default function CategoriesPage() {
 
       const response = await fetch(endpoint, {
         method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: payload,
       });
 
       if (response.ok) {

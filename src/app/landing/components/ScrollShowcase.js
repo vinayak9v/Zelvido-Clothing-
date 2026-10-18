@@ -74,12 +74,6 @@ export default function ScrollShowcase() {
       
       {/* Intro Section */}
       <section className="h-screen w-full flex flex-col items-center justify-center relative px-4">
-        <h1 className="text-5xl sm:text-6xl md:text-9xl font-black uppercase tracking-tighter text-center">
-          Scroll <br/> To Explore
-        </h1>
-        <p className="mt-8 text-gray-500 uppercase tracking-widest text-xs md:text-sm animate-pulse">
-          Scroll Down ↓
-        </p>
       </section>
 
       {/* --- EFFECT 1: PINNED HORIZONTAL SCROLL --- */}

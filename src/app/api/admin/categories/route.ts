@@ -3,12 +3,14 @@
 import { NextRequest } from "next/server";
 import db from "../../../../lib/db";
 import { ok, fail, parsePagination, paginated } from "../../../../lib/utils";
+import { saveUpload } from "../../../../lib/uploads";
 
-// POST /api/admin/categories
+// POST /api/admin/categories (multipart: name, image?)
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const { name, imageUrl } = body;
+    const formData = await req.formData();
+    const name = formData.get("name")?.toString();
+    const file = formData.get("image") as File | null;
 
     if (!name?.trim()) {
       return fail("Category name is required");
@@ -23,10 +25,16 @@ export async function POST(req: NextRequest) {
       return fail("Category with this name already exists");
     }
 
+    // Image server ke uploads/ folder mein save karein
+    const imageUrl =
+      file && typeof file === "object" && file.size > 0
+        ? await saveUpload(file)
+        : null;
+
     const [result]: any = await db.query(
       `INSERT INTO category (name, imageUrl, createdAt, updatedAt)
        VALUES (?, ?, NOW(), NOW())`,
-      [name.trim(), imageUrl || null]
+      [name.trim(), imageUrl]
     );
 
     const [category]: any = await db.query(
