@@ -1,10 +1,11 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   LayoutDashboard, ShoppingCart, Box, Users, Star, Tag, BarChart2,
   Settings, Truck, CreditCard, Bell, Search, Menu, Plus, X,
-  Bold, Italic, Underline, List, Link as LinkIcon, Headphones, Image as ImageIcon, Images
+  Bold, Italic, Underline, List, Link as LinkIcon, Headphones, Image as ImageIcon, Images, LogOut
 } from 'lucide-react';
 import AddProduct from '../components/AddProduct';
 import CategoriesPage from '../components/CategoriesPage';
@@ -13,11 +14,19 @@ import OrdersPage from '../components/OrdersPage';
 import Customers from '../components/Customers';
 import TrendingPage from '../components/TrendingPage';
 import HeroPage from '../components/HeroPage';
+import SettingsPage from '../components/SettingsPage';
 
 // ============================================================================
 // 1. MAIN DASHBOARD LAYOUT COMPONENT
 // ============================================================================
 export default function AdminDashboard() {
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    await fetch('/api/admin/logout', { method: 'POST' });
+    router.replace('/admin/login');
+  };
+
   // State to track which page is currently active
   const [activePage, setActivePage] = useState('Add Product');
   
@@ -65,6 +74,8 @@ export default function AdminDashboard() {
         return <TrendingPage />;
       case 'Hero Banner':
         return <HeroPage />;
+      case 'Settings':
+        return <SettingsPage />;
       // Add more cases here as you build new components...
       default:
         return <PlaceholderPage pageName={activePage} />;
@@ -160,6 +171,10 @@ export default function AdminDashboard() {
               <div className="w-8 h-8 bg-black text-white rounded-full flex items-center justify-center font-bold text-xs">A</div>
               <div className="hidden sm:block"><p className="text-sm font-bold leading-tight">Admin</p><p className="text-[10px] text-gray-500">Super Admin</p></div>
             </div>
+            <button onClick={handleLogout} title="Logout" className="flex items-center gap-2 text-gray-600 hover:text-black transition-colors">
+              <LogOut size={18} />
+              <span className="hidden sm:block text-sm font-medium">Logout</span>
+            </button>
           </div>
         </header>
 

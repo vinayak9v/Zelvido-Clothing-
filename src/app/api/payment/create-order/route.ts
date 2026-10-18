@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import db from "../../../../lib/db";
 import { ok, fail, getOptionalUser } from "../../../../lib/utils";
 import { priceItems } from "../../../../lib/pricing";
+import { getCashfreeConfig } from "../../../../lib/settings";
 
 export async function POST(req: NextRequest) {
   let connection: any;
@@ -166,16 +167,15 @@ export async function POST(req: NextRequest) {
       }
     };
 
-    const CASHFREE_API_URL = process.env.CASHFREE_ENV === "PROD"
-      ? "https://api.cashfree.com/pg/orders"
-      : "https://sandbox.cashfree.com/pg/orders";
+    // Admin Settings (ya .env) se Cashfree keys
+    const cashfree = await getCashfreeConfig();
 
     // 9. Call Cashfree API
-    const cashfreeResponse = await fetch(CASHFREE_API_URL, {
+    const cashfreeResponse = await fetch(cashfree.ordersUrl, {
       method: "POST",
       headers: {
-        "x-client-id": process.env.CASHFREE_CLIENT_ID as string,
-        "x-client-secret": process.env.CASHFREE_CLIENT_SECRET as string,
+        "x-client-id": cashfree.clientId,
+        "x-client-secret": cashfree.clientSecret,
         "x-api-version": "2023-08-01",
         "Content-Type": "application/json",
         "Accept": "application/json",
@@ -222,6 +222,7 @@ export async function POST(req: NextRequest) {
       merchantOrderId: merchantOrderId,
       payment_session_id: cashfreeData.payment_session_id,
       payment_link: cashfreeData.payment_link || null,
+      cashfree_mode: cashfree.mode,
       total: total,
       message: "Online Order Placed Successfully, redirecting to payment...",
     });

@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import db from "../../../../lib/db";
 import { ok, fail } from "../../../../lib/utils";
+import { getCashfreeConfig } from "../../../../lib/settings";
 
 export async function POST(req: NextRequest) {
   let connection: any;
@@ -18,16 +19,14 @@ export async function POST(req: NextRequest) {
     }
 
     // 3. Prepare Cashfree API URL for Verification
-    const CASHFREE_API_URL = process.env.CASHFREE_ENV === "PROD" 
-      ? `https://api.cashfree.com/pg/orders/${order_id}` 
-      : `https://sandbox.cashfree.com/pg/orders/${order_id}`;
+    const cashfree = await getCashfreeConfig();
 
     // 4. Fetch Order Status from Cashfree
-    const cashfreeResponse = await fetch(CASHFREE_API_URL, {
+    const cashfreeResponse = await fetch(`${cashfree.ordersUrl}/${encodeURIComponent(order_id)}`, {
       method: "GET",
       headers: {
-        "x-client-id": process.env.CASHFREE_CLIENT_ID as string,
-        "x-client-secret": process.env.CASHFREE_CLIENT_SECRET as string,
+        "x-client-id": cashfree.clientId,
+        "x-client-secret": cashfree.clientSecret,
         "x-api-version": "2023-08-01",
         "Content-Type": "application/json",
         "Accept": "application/json",
