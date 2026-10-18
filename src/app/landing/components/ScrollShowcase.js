@@ -73,8 +73,8 @@ export default function ScrollShowcase() {
     <div ref={mainRef} className="w-full bg-black text-white font-sans overflow-x-hidden">
       
       {/* Intro Section */}
-      <section className="h-screen w-full flex flex-col items-center justify-center relative px-4">
-      </section>
+      {/* <section className="h-screen w-full flex flex-col items-center justify-center relative px-4">
+      </section> */}
 
       {/* --- EFFECT 1: PINNED HORIZONTAL SCROLL --- */}
       <section ref={horizontalSectionRef} className="h-screen w-full overflow-hidden bg-[#0a0a0a]">
@@ -95,9 +95,9 @@ export default function ScrollShowcase() {
           </div>
           <div className="w-[90vw] md:w-[80vw] flex-shrink-0 flex items-center justify-center pr-8 md:pr-20">
             {/* Image Container - Responsive Width & Height */}
-            <div className="relative w-full max-w-[500px] h-[50vh] md:h-[600px] overflow-hidden rounded-xl">
+            <div className="relative w-full max-w-[400px] h-[50vh] md:h-[600px] overflow-hidden rounded-xl">
                <Image 
-                 src="/scrq.png" 
+                 src="/Isolated Young Man in Streetwear.png" 
                  alt="Gravity Defying Style"
                  fill 
                  className="object-cover"
@@ -168,7 +168,7 @@ export default function ScrollShowcase() {
           {/* Image 2 Container */}
           <div className="parallax-card relative w-full h-[400px] sm:h-[500px] md:h-[700px] md:mt-32 rounded-xl overflow-hidden group">
             <Image 
-              src="/scrq.png" 
+              src="/3 (1).png" 
               alt="Urban Grid Style"
               fill 
               className="object-cover transition-transform duration-700 group-hover:scale-105"
@@ -176,20 +176,20 @@ export default function ScrollShowcase() {
             {/* Gradient Overlay for Text Readability */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
             {/* Moved Text INSIDE the card and fixed positioning */}
-            <h4 className="absolute bottom-6 left-6 text-2xl md:text-3xl font-black uppercase z-10 drop-shadow-lg text-white">Urban Grid</h4>
+            <h4 className="absolute bottom-6 left-6 text-2xl md:text-3xl font-black uppercase z-10 drop-shadow-lg text-white">front</h4>
           </div>
 
           {/* Image 3 Container */}
        <div className="parallax-card relative w-full h-[400px] sm:h-[500px] md:h-[700px] rounded-xl overflow-hidden group bg-black">
   <Image 
-    src="/scras.png" 
+    src="/4 (1).png" 
     alt="Aero Tech Style"
     fill 
     unoptimized
     className="object-contain transition-transform duration-700 group-hover:scale-105"
   />
   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
-  <h4 className="absolute bottom-6 right-6 text-2xl md:text-3xl font-black uppercase z-10 drop-shadow-lg text-white">Aero Tech</h4>
+  <h4 className="absolute bottom-6 right-6 text-2xl md:text-3xl font-black uppercase z-10 drop-shadow-lg text-white">back</h4>
 </div>
 
         </div>
