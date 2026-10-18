@@ -201,7 +201,7 @@ export default function ProductPage() {
       // Try using Cashfree JS SDK Modal
       if (typeof window !== 'undefined' && window.Cashfree) {
         const cashfree = window.Cashfree({
-          mode: process.env.NEXT_PUBLIC_CASHFREE_ENV === "PROD" ? "production" : "sandbox", // .env mein NEXT_PUBLIC_CASHFREE_ENV se control hota hai
+          mode: process.env.NEXT_PUBLIC_CASHFREE_ENV === "TEST" ? "sandbox" : "production", // NEXT_PUBLIC_CASHFREE_ENV=TEST ho to sandbox, warna live
         });
         
         cashfree.checkout({
