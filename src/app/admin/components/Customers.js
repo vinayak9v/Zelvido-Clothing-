@@ -17,7 +17,7 @@ function Customers() {
       
       try {
         // Fetching real data from your backend API
-        const response = await fetch(`/api/admin/getalluser?page=${page}&limit=${limit}`);
+        const response = await fetch(`/api/zelvido/admin/getalluser?page=${page}&limit=${limit}`);
         
         // Checking if the HTTP request was successful (status 200-299)
         if (!response.ok) {

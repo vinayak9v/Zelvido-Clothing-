@@ -21,7 +21,7 @@ export default function HeroSection() {
   const autoPlayRef = useRef(null);
 
   useEffect(() => {
-    fetch('/api/hero')
+    fetch('/api/zelvido/hero')
       .then((res) => res.json())
       .then((result) => {
         const fetched = result?.data || [];

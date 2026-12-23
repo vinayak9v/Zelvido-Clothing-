@@ -1,12 +1,12 @@
-// src/proxy.ts -- admin panel aur /api/admin/* ko login ke peeche rakhta hai
+// src/proxy.ts -- admin panel aur /api/zelvido/admin/* ko login ke peeche rakhta hai
 import { NextRequest, NextResponse } from "next/server";
 import { ADMIN_COOKIE, isAdminToken } from "./lib/adminAuth";
 
-const PUBLIC_PATHS = ["/admin/login", "/api/admin/login"];
+const PUBLIC_PATHS = ["/admin/login", "/api/zelvido/admin/login"];
 
 // Storefront ka product page product details yahin se padhta hai
 const isPublicProductRead = (req: NextRequest) =>
-  req.method === "GET" && /^\/api\/admin\/products\/\d+$/.test(req.nextUrl.pathname);
+  req.method === "GET" && /^\/api\/zelvido\/admin\/products\/\d+$/.test(req.nextUrl.pathname);
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -19,7 +19,7 @@ export function proxy(req: NextRequest) {
     return NextResponse.next();
   }
 
-  if (pathname.startsWith("/api/")) {
+  if (pathname.startsWith("/api/zelvido/")) {
     return NextResponse.json(
       { success: false, message: "Admin login required" },
       { status: 401 }
@@ -31,5 +31,5 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/api/admin/:path*"],
+  matcher: ["/admin/:path*", "/api/zelvido/admin/:path*"],
 };

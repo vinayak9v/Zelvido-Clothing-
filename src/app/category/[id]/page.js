@@ -29,7 +29,7 @@ export default function CategoryPage() {
       setIsLoading(true);
       try {
         // Fetch Products by Category ID dynamically
-        const prodRes = await fetch(`/api/categories/${categoryId}`);
+        const prodRes = await fetch(`/api/zelvido/categories/${categoryId}`);
         const prodResult = await prodRes.json();
         
         let fetchedProd = [];

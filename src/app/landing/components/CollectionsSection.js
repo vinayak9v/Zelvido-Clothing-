@@ -15,7 +15,7 @@ export default function CollectionsSection() {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const response = await fetch('/api/categories');
+        const response = await fetch('/api/zelvido/categories');
         if (response.ok) {
           const result = await response.json();
           const fetchedArray = Array.isArray(result?.data) ? result.data : [];

@@ -35,7 +35,7 @@ export default function CategoriesPage() {
       // Aapka JWT token (Isko aap localStorage ya cookies se bhi extract kar sakte hain)
       const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sZSI6InN1cGVyX2FkbWluIiwiZXhwIjoxNzgwMjIzMDI1fQ.XMSzOp3oLfYkzU_OpyUBI69q44Ah6YsIelORyJHcWOI";
 
-      const response = await fetch(`/api/admin/categories?page=${currentPage}&limit=${limit}`, {
+      const response = await fetch(`/api/zelvido/admin/categories?page=${currentPage}&limit=${limit}`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -118,8 +118,8 @@ export default function CategoriesPage() {
       // 2. Send to Backend (POST or PUT)
       const method = isEditing ? 'PUT' : 'POST';
       const endpoint = isEditing 
-        ? `/api/admin/categories/${editingId}` 
-        : `/api/admin/categories`;
+        ? `/api/zelvido/admin/categories/${editingId}` 
+        : `/api/zelvido/admin/categories`;
 
       const response = await fetch(endpoint, {
         method,
@@ -146,7 +146,7 @@ export default function CategoriesPage() {
     if (!confirm('Are you sure you want to delete this category?')) return;
 
     try {
-      const response = await fetch(`/api/admin/categories/${id}`, {
+      const response = await fetch(`/api/zelvido/admin/categories/${id}`, {
         method: 'DELETE',
       });
       if (response.ok) {

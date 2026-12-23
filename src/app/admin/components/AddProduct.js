@@ -45,7 +45,7 @@ export default function ProductManagement() {
   const fetchProducts = async (pageToLoad = page) => {
     setIsLoadingList(true);
     try {
-      const response = await fetch(`/api/admin/products?page=${pageToLoad}&limit=${PRODUCTS_PER_PAGE}`);
+      const response = await fetch(`/api/zelvido/admin/products?page=${pageToLoad}&limit=${PRODUCTS_PER_PAGE}`);
       if (response.ok) {
         const result = await response.json();
         if (result.success && result.data && result.data.data) {
@@ -65,7 +65,7 @@ export default function ProductManagement() {
   // --- FETCH CATEGORIES ---
   const fetchCategories = async () => {
     try {
-      const response = await fetch('/api/admin/categories?page=1&limit=50');
+      const response = await fetch('/api/zelvido/admin/categories?page=1&limit=50');
       if (response.ok) {
         const result = await response.json();
         let fetchedArray = [];
@@ -93,7 +93,7 @@ export default function ProductManagement() {
     if (!window.confirm("Are you sure you want to delete this product?")) return;
     
     try {
-      const response = await fetch(`/api/admin/products/${id}`, { method: 'DELETE' });
+      const response = await fetch(`/api/zelvido/admin/products/${id}`, { method: 'DELETE' });
       if (response.ok) {
         setProducts((prev) => prev.filter(p => p.id !== id));
       } else {
@@ -129,7 +129,7 @@ export default function ProductManagement() {
     setIsSaving(true);
 
     try {
-      const response = await fetch(`/api/admin/products/${id}`);
+      const response = await fetch(`/api/zelvido/admin/products/${id}`);
       if (response.ok) {
         const product = await response.json();
         const data = product.data || product;
@@ -244,12 +244,12 @@ export default function ProductManagement() {
         }
       });
 
-      let endpoint = '/api/admin/products';
+      let endpoint = '/api/zelvido/admin/products';
       let method = 'POST';
 
       if (editId) {
         method = 'PUT';
-        endpoint = `/api/admin/products/${editId}`;
+        endpoint = `/api/zelvido/admin/products/${editId}`;
       }
 
       const response = await fetch(endpoint, {

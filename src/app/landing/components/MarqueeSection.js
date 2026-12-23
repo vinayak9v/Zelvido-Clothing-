@@ -25,7 +25,7 @@ const MarqueeSection = () => {
   const [imagesRow2, setImagesRow2] = useState(DEFAULT_ROW_2);
 
   useEffect(() => {
-    fetch("/api/trending")
+    fetch("/api/zelvido/trending")
       .then((res) => res.json())
       .then((result) => {
         const urls = result?.data?.map((img) => img.imageUrl) || [];

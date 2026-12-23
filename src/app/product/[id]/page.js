@@ -46,7 +46,7 @@ export default function ProductPage() {
   const [isCodLoading, setIsCodLoading] = useState(false);
   const [paymentStatus, setPaymentStatus] = useState(null);
 
-  const API_BASE = '/api/user';
+  const API_BASE = '/api/zelvido/user';
 
   // --- FETCH PRODUCT DATA ---
   useEffect(() => {
@@ -55,7 +55,7 @@ export default function ProductPage() {
     const fetchProduct = async () => {
       try {
         setLoading(true);
-        const res = await fetch(`/api/admin/products/${productId}`);
+        const res = await fetch(`/api/zelvido/admin/products/${productId}`);
         const json = await res.json();
 
         if (json.success) {
@@ -116,7 +116,7 @@ export default function ProductPage() {
 
   const verifyPayment = async (orderId) => {
     try {
-      const res = await fetch(`/api/payment/verify-payment`, {
+      const res = await fetch(`/api/zelvido/payment/verify-payment`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -177,7 +177,7 @@ export default function ProductPage() {
         color: typeof productData.colors?.[activeColor] === 'object' ? productData.colors[activeColor].color : (productData.colors?.[activeColor] || "")
       }];
 
-      const res = await fetch(`/api/payment/create-order`, {
+      const res = await fetch(`/api/zelvido/payment/create-order`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -260,7 +260,7 @@ export default function ProductPage() {
         color: typeof productData.colors?.[activeColor] === 'object' ? productData.colors[activeColor].color : (productData.colors?.[activeColor] || "")
       }];
 
-      const res = await fetch(`/api/cod`, {
+      const res = await fetch(`/api/zelvido/cod`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

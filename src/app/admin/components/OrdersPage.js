@@ -21,7 +21,7 @@ function OrdersPage() {
       try {
         setIsLoading(true);
 
-        const response = await fetch(`/api/orders?page=${page}&limit=${ORDERS_PER_PAGE}`, {
+        const response = await fetch(`/api/zelvido/orders?page=${page}&limit=${ORDERS_PER_PAGE}`, {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
@@ -51,7 +51,7 @@ function OrdersPage() {
     setUpdatingStatusId(orderId); // Start loading spinner
     
     try {
-      const response = await fetch(`/api/orders/${orderId}`, {
+      const response = await fetch(`/api/zelvido/orders/${orderId}`, {
         method: 'PUT',
         headers: { 
           'Content-Type': 'application/json',

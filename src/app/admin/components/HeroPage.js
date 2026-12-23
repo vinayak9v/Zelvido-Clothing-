@@ -13,7 +13,7 @@ export default function HeroPage() {
   const fetchImages = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch('/api/admin/hero');
+      const response = await fetch('/api/zelvido/admin/hero');
       const result = await response.json();
       if (result.success) setImages(result.data || []);
     } catch (error) {
@@ -37,7 +37,7 @@ export default function HeroPage() {
       const uploadData = new FormData();
       uploadData.append('image', file);
 
-      const response = await fetch('/api/admin/hero', {
+      const response = await fetch('/api/zelvido/admin/hero', {
         method: 'POST',
         body: uploadData,
       });
@@ -60,7 +60,7 @@ export default function HeroPage() {
     if (!confirm('Remove this slide from the Hero section?')) return;
 
     try {
-      const response = await fetch(`/api/admin/hero/${id}`, { method: 'DELETE' });
+      const response = await fetch(`/api/zelvido/admin/hero/${id}`, { method: 'DELETE' });
       if (response.ok) {
         fetchImages();
       } else {

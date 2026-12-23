@@ -36,7 +36,7 @@ function CartContent() {
   const [isCodLoading, setIsCodLoading] = useState(false);
   const [paymentStatus, setPaymentStatus] = useState(null); // 'success' | 'failed' | 'verifying' | 'cod_success'
 
-  const API_BASE = '/api/user';
+  const API_BASE = '/api/zelvido/user';
 
   // --- 1. INITIALIZE & FETCH ADDRESSES ---
   useEffect(() => {
@@ -78,7 +78,7 @@ function CartContent() {
 
   const verifyPayment = async (orderId) => {
     try {
-      const res = await fetch(`/api/payment/verify-payment`, {
+      const res = await fetch(`/api/zelvido/payment/verify-payment`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -125,7 +125,7 @@ function CartContent() {
         color: item.color || ""
       }));
 
-      const res = await fetch(`/api/payment/create-order`, {
+      const res = await fetch(`/api/zelvido/payment/create-order`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -212,7 +212,7 @@ function CartContent() {
         color: item.color || ""
       }));
 
-      const res = await fetch(`/api/cod`, {
+      const res = await fetch(`/api/zelvido/cod`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

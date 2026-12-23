@@ -19,7 +19,7 @@ export default function FeaturedProducts() {
       setIsLoading(true);
 
       try {
-        const response = await fetch(`/api/products?page=1&limit=8&sort=newest`);
+        const response = await fetch(`/api/zelvido/products?page=1&limit=8&sort=newest`);
         const result = await response.json();
 
         if (result.success && result.data && result.data.data) {

@@ -34,7 +34,7 @@ export default function ProfilePage() {
   const [addressForm, setAddressForm] = useState({ id: null, label: 'Home', line1: '', line2: '', city: '', state: '', pincode: '', isDefault: false });
   const [orders, setOrders] = useState([]);
 
-  const API_BASE = '/api/user';
+  const API_BASE = '/api/zelvido/user';
 
   // --- 1. INITIALIZE & FETCH DATA ---
   useEffect(() => {

@@ -28,7 +28,7 @@ export default function SettingsPage() {
     }
   };
 
-  const fetchSettings = () => fetch('/api/admin/settings').then((res) => res.json());
+  const fetchSettings = () => fetch('/api/zelvido/admin/settings').then((res) => res.json());
 
   useEffect(() => {
     fetchSettings()
@@ -48,7 +48,7 @@ export default function SettingsPage() {
     setMessage(null);
 
     try {
-      const res = await fetch('/api/admin/settings', {
+      const res = await fetch('/api/zelvido/admin/settings', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),

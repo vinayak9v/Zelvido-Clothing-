@@ -34,7 +34,7 @@ export default function Navbar() {
 
     const fetchCategories = async () => {
       try {
-        const response = await fetch('/api/categories');
+        const response = await fetch('/api/zelvido/categories');
         if (response.ok) {
           const result = await response.json();
           setCategories(Array.isArray(result?.data) ? result.data : []);
@@ -57,7 +57,7 @@ export default function Navbar() {
     const delayDebounceFn = setTimeout(async () => {
       setIsSearching(true);
       try {
-        const res = await fetch(`/api/products/search?q=${searchQuery}`);
+        const res = await fetch(`/api/zelvido/products/search?q=${searchQuery}`);
         const data = await res.json();
         
         if (data.success) {

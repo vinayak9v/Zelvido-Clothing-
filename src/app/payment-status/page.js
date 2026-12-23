@@ -12,7 +12,7 @@ function PaymentStatusContent() {
 
     if (!merchantOrderId) return;
 
-    fetch(`/api/phonepe/verify?merchantOrderId=${merchantOrderId}`)
+    fetch(`/api/zelvido/phonepe/verify?merchantOrderId=${merchantOrderId}`)
       .then((res) => res.json())
       .then((data) => {
         if (data?.data?.success || data?.data?.state === "COMPLETED") {

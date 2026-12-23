@@ -39,7 +39,7 @@ export default function ShopPage() {
       else setIsPaginating(true);
 
       try {
-        const prodRes = await fetch(`/api/products?page=${page}&limit=${PAGE_SIZE}&sort=${sortBy}`);
+        const prodRes = await fetch(`/api/zelvido/products?page=${page}&limit=${PAGE_SIZE}&sort=${sortBy}`);
         const prodResult = await prodRes.json();
 
         const fetchedProd = prodResult?.data?.data || [];

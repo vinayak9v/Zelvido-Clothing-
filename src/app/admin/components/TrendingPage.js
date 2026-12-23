@@ -13,7 +13,7 @@ export default function TrendingPage() {
   const fetchImages = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch('/api/admin/trending');
+      const response = await fetch('/api/zelvido/admin/trending');
       const result = await response.json();
       if (result.success) setImages(result.data || []);
     } catch (error) {
@@ -37,7 +37,7 @@ export default function TrendingPage() {
       const uploadData = new FormData();
       uploadData.append('image', file);
 
-      const response = await fetch('/api/admin/trending', {
+      const response = await fetch('/api/zelvido/admin/trending', {
         method: 'POST',
         body: uploadData,
       });
@@ -60,7 +60,7 @@ export default function TrendingPage() {
     if (!confirm('Remove this image from the Trending section?')) return;
 
     try {
-      const response = await fetch(`/api/admin/trending/${id}`, { method: 'DELETE' });
+      const response = await fetch(`/api/zelvido/admin/trending/${id}`, { method: 'DELETE' });
       if (response.ok) {
         fetchImages();
       } else {

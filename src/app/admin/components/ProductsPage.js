@@ -31,7 +31,7 @@ export default function ProductsPage() {
   // --- FETCH CATEGORIES FOR FILTER DROPDOWN ---
   const fetchCategories = async () => {
     try {
-      const response = await fetch(`/api/admin/categories?page=1&limit=50`, {
+      const response = await fetch(`/api/zelvido/admin/categories?page=1&limit=50`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (response.ok) {
@@ -61,7 +61,7 @@ export default function ProductsPage() {
       if (searchQuery) params.append('search', searchQuery);
       if (selectedCategory) params.append('categoryId', selectedCategory);
 
-      const response = await fetch(`/api/admin/products?${params.toString()}`, {
+      const response = await fetch(`/api/zelvido/admin/products?${params.toString()}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
 
@@ -108,7 +108,7 @@ export default function ProductsPage() {
     if (!confirm('Are you sure you want to delete this product?')) return;
 
     try {
-      const response = await fetch(`/api/admin/products/${id}`, {
+      const response = await fetch(`/api/zelvido/admin/products/${id}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -160,7 +160,7 @@ export default function ProductsPage() {
     };
 
     try {
-      const response = await fetch(`/api/admin/products/${editForm.id}`, {
+      const response = await fetch(`/api/zelvido/admin/products/${editForm.id}`, {
         method: 'PUT',
         headers: { 
           'Content-Type': 'application/json',

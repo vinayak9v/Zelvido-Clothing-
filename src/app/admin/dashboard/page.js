@@ -23,7 +23,7 @@ export default function AdminDashboard() {
   const router = useRouter();
 
   const handleLogout = async () => {
-    await fetch('/api/admin/logout', { method: 'POST' });
+    await fetch('/api/zelvido/admin/logout', { method: 'POST' });
     router.replace('/admin/login');
   };
 
